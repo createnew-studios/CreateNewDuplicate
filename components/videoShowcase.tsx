@@ -1,88 +1,256 @@
+
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight, Play, X, ArrowLeft, ArrowRight } from "lucide-react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 
-type Work = {
+type VideoItem = {
+  id: string;
   title: string;
-  category: string;
   description: string;
-  video?: string;
-  image?: string;
-  images?: string[];
-  youtube?: string;
+  videoSrc: string;
+  youtubeUrl: string;
+  poster?: string;
 };
 
-const works: Work[] = [
-  { title: "Map Animation Workflow", category: "Map animation", description: "Custom maps, routes and camera movements crafted in After Effects and GEOlayers 3.", video: "/videoEditingService/project1.mp4", youtube: "https://youtu.be/_89YYh8vEWQ?si=_8kM1HSf_B7tSuxG" },
-  { title: "Cinematic Documentary Animation", category: "Documentary", description: "Layered visual storytelling, cinematic pacing and dynamic motion.", video: "/videoEditingService/project2.mp4", youtube: "https://youtu.be/zZdhnt3rEK0?si=S6s8QYMxPYP2sNnN" },
-  { title: "Real Estate Animation", category: "Real estate", description: "Drone footage enhanced with property outlines, labels and geographic context.", video: "/videoEditingService/project3.mp4", youtube: "https://www.youtube.com/watch?v=etUM_GKxEEU" },
-  { title: "Custom Map Style", category: "Map design", description: "A collection of map styles created with Mapbox and MapTiler for visual storytelling.", image: "/mapImages/1.jpg", images: Array.from({ length: 18 }, (_, index) => `/mapImages/${index + 1}.jpg`) },
-  { title: "Thumbnail Design", category: "Design", description: "Typography, compositing and visual contrast for YouTube thumbnails.", image: "/projectImage/all thumbnail photo.jpg" },
+const VIDEOS: VideoItem[] = [
+  {
+    id: "adobe",
+    title: "Map Animation",
+    description: "Custom geographic storytelling with cinematic map motion.",
+    videoSrc: "/videoEditingService/project1.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
+  {
+    id: "ozlo",
+    title: "Cinematic Documentary",
+    description: "Documentary-style editing and layered visual effects.",
+    videoSrc: "/videoEditingService/project2.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
+  {
+    id: "elemis",
+    title: "Real Estate Motion",
+    description: "Aerial visuals, mapping labels and cinematic transitions.",
+    videoSrc: "/videoEditingService/project3.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
+  {
+    id: "spanx",
+    title: "Geographic Storytelling",
+    description: "Map-driven visuals designed to make complex stories engaging.",
+    videoSrc: "/videoEditingService/project1.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
+  {
+    id: "mograph",
+    title: "Creative Editing",
+    description: "Motion design experiments from the Create New studio.",
+    videoSrc: "/videoEditingService/project2.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
+  {
+    id: "studio-reel",
+    title: "Studio Reel",
+    description: "A selection of our studio's recent motion work.",
+    videoSrc: "/videoEditingService/project3.mp4",
+    youtubeUrl: "https://youtube.com/@CreateNew",
+  },
 ];
 
-export default function VideoShowcase({ id, full = false }: { id?: string; full?: boolean }) {
-  const [selected, setSelected] = useState<Work | null>(null);
-  const [slide, setSlide] = useState(0);
-  const [filter, setFilter] = useState("All");
-  const dialog = useRef<HTMLDialogElement>(null);
-  const categories = ["All", ...Array.from(new Set(works.map(work => work.category)))];
-  const shown = full ? works.filter(work => filter === "All" || work.category === filter) : works.slice(0, 3);
-  const open = (work: Work) => {
-    setSelected(work);
-    setSlide(0);
-    dialog.current?.showModal();
-  };
-  const close = () => dialog.current?.close();
-  const changeSlide = (direction: number) => {
-    const count = selected?.images?.length ?? 1;
-    setSlide(index => (index + direction + count) % count);
-  };
+const PER_PAGE = 3;
+const PAGE_COUNT = Math.ceil(VIDEOS.length / PER_PAGE);
+const GAP = "1.25rem";
+
+/* -------------------------------------------------------------------------- */
+/* Video card                                                                 */
+/* -------------------------------------------------------------------------- */
+
+const VideoCard = memo(function VideoCard({
+  video,
+  active,
+}: {
+  video: VideoItem;
+  active: boolean;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (active && !reduceMotion) el.play().catch(() => {});
+    else el.pause();
+  }, [active, reduceMotion]);
 
   return (
-    <section id={id} className={`studio-section ${full ? "pt-36 sm:pt-44" : ""}`} aria-labelledby="work-heading">
-      <div className="studio-container">
-        <div className="mb-9 flex flex-wrap items-end justify-between gap-5 sm:mb-12">
-          <div>
-            <p className="studio-kicker"><span className="studio-dot" /> Portfolio</p>
-            <h2 id="work-heading" className="studio-heading mt-4">{full ? "Our work" : "Selected work"}<span>.</span></h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#A9C0BB] sm:text-lg">A selection of our map animations, documentary projects and visual design.</p>
+    <a
+      href={video.youtubeUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Watch ${video.title} in full quality (opens in a new tab)`}
+      className="group block flex-none snap-start
+                 w-[82%] sm:w-[60%]
+                 md:w-[calc((100%-2*1.25rem)/3)]
+                 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE]"
+    >
+      <div className="relative aspect-video overflow-hidden bg-[#10343A]">
+        <video
+          ref={ref}
+          src={`${video.videoSrc}#t=0.1`}
+          poster={video.poster}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          disablePictureInPicture
+          aria-hidden
+          tabIndex={-1}
+          className="pointer-events-none h-full w-full object-cover transition-transform duration-700 ease-out
+                     group-hover:scale-[1.04] motion-reduce:transition-none"
+        />
+
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071E23]/60 via-transparent to-transparent
+                     opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        />
+
+        <span
+          aria-hidden
+          className="absolute right-3 top-3 flex h-9 w-9 -translate-y-1 items-center justify-center rounded-full
+                     bg-[#FFD3AE]/95 text-[#071E23] opacity-0 backdrop-blur transition-all duration-300
+                     group-hover:translate-y-0 group-hover:opacity-100"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17 17 7M8 7h9v9" />
+          </svg>
+        </span>
+      </div>
+
+      <div className="mt-5">
+        <h3 className="text-lg font-medium uppercase tracking-tight text-[#F4EFE6]">
+          {video.title}
+        </h3>
+        <p className="mt-1 max-w-[34ch] text-lg leading-snug text-[#A9C0BB]">
+          {video.description}
+        </p>
+      </div>
+    </a>
+  );
+});
+
+/* -------------------------------------------------------------------------- */
+/* Arrow button                                                               */
+/* -------------------------------------------------------------------------- */
+
+function ArrowButton({
+  direction,
+  visible,
+  onClick,
+}: {
+  direction: "prev" | "next";
+  visible: boolean;
+  onClick: () => void;
+}) {
+  const isPrev = direction === "prev";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!visible}
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      aria-label={isPrev ? "Show previous videos" : "Show next videos"}
+      className={`pointer-events-auto absolute top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center
+                  rounded-full border border-[#A9C0BB]/30 bg-[#10343A]/90 text-[#F4EFE6] backdrop-blur-md
+                  transition-all duration-300 ease-out
+                  hover:scale-105 hover:border-[#FFD3AE] hover:bg-[#FFD3AE] hover:text-[#071E23]
+                  active:scale-95
+                  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD3AE]
+                  ${isPrev ? "left-3" : "right-3"}
+                  ${visible ? "opacity-100" : "pointer-events-none invisible scale-90 opacity-0"}`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className={`h-5 w-5 ${isPrev ? "rotate-180" : ""}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
+  );
+}
+
+type VideoShowcaseProps = {
+  id?: string;
+  className?: string;
+};
+
+export default function VideoShowcase({
+  id,
+  className = "",
+}: VideoShowcaseProps) {
+  const [page, setPage] = useState(0);
+
+  const goNext = useCallback(
+    () => setPage((p) => Math.min(p + 1, PAGE_COUNT - 1)),
+    []
+  );
+
+  const goPrev = useCallback(
+    () => setPage((p) => Math.max(p - 1, 0)),
+    []
+  );
+
+  const translate = `calc(${page * -100}% - ${page} * ${GAP})`;
+
+  return (
+    <section
+      id={id}
+      className={`bg-[#071E23] px-5 py-16 text-[#F4EFE6] md:px-5 ${className}`}
+    >
+      <div className="mx-auto max-w-[1600px]">
+        <header className="mb-8 flex items-end justify-between">
+          <h2 className="text-5xl font-medium uppercase leading-none tracking-tighter text-[#F4EFE6] md:text-6xl">
+            Selected Works
+          </h2>
+        </header>
+
+        <div className="relative">
+          <div className="snap-x snap-mandatory overflow-x-auto md:snap-none md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              className="flex gap-5 transition-transform duration-700 ease-[cubic-bezier(0.65,0,0.35,1)]
+                         will-change-transform motion-reduce:transition-none
+                         md:[transform:translateX(var(--x))]"
+              style={{ "--x": translate } as React.CSSProperties}
+            >
+              {VIDEOS.map((video, i) => (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  active={Math.floor(i / PER_PAGE) === page}
+                />
+              ))}
+            </div>
           </div>
-          {!full && <Link href="/works" className="studio-button studio-button-secondary">View all work <ArrowUpRight size={18} /></Link>}
-        </div>
-        {full && <div className="mb-8 flex flex-wrap gap-2" aria-label="Filter projects">
-          {categories.map(category => <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)} className={`rounded-full border px-4 py-2 text-sm transition ${filter === category ? "border-[#FFD3AE] bg-[#FFD3AE] text-[#071E23]" : "border-[#A9C0BB]/25 text-[#A9C0BB] hover:border-[#FFD3AE] hover:text-[#FFD3AE]"}`}>{category}</button>)}
-        </div>}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map(work => <button type="button" key={work.title} onClick={() => open(work)} className="group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#A9C0BB]/15 bg-[#10343A]/55 text-left transition hover:-translate-y-1 hover:border-[#FFD3AE]/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-            <div className="relative aspect-video w-full overflow-hidden bg-[#10343A]">
-              {work.video ? <video src={`${work.video}#t=0.2`} muted playsInline preload="metadata" aria-hidden="true" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /> : work.image ? <Image src={work.image} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /> : null}
-              <span className="absolute inset-0 bg-gradient-to-t from-[#071E23]/40 via-transparent to-transparent" />
-              <span className="absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full border border-[#F4EFE6]/40 bg-[#071E23]/70 text-[#FFD3AE] backdrop-blur transition group-hover:bg-[#FFD3AE] group-hover:text-[#071E23]">{work.video ? <Play size={20} fill="currentColor" /> : <ArrowUpRight size={22} />}</span>
-            </div>
-            <div className="flex flex-1 flex-col px-5 pb-6 pt-5 sm:px-6">
-              <span className="text-xs font-medium uppercase tracking-[.15em] text-[#FFD3AE]">{work.category}</span>
-              <h3 className="mt-2 text-xl font-semibold tracking-tight text-[#F4EFE6]">{work.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#A9C0BB]">{work.description}</p>
-            </div>
-          </button>)}
+
+          <div className="pointer-events-none absolute left-0 top-0 hidden w-full md:block">
+            <div aria-hidden className="invisible aspect-video w-[calc((100%-2*1.25rem)/3)]" />
+            <ArrowButton direction="prev" visible={page > 0} onClick={goPrev} />
+            <ArrowButton direction="next" visible={page < PAGE_COUNT - 1} onClick={goNext} />
+          </div>
         </div>
       </div>
-      <dialog ref={dialog} onClose={() => setSelected(null)} onClick={e => { if (e.target === e.currentTarget) close(); }} className="studio-dialog" aria-labelledby="project-title">
-        {selected && <div className="w-full">
-          <div className="flex items-center justify-between gap-4 p-4 sm:p-6">
-            <h3 id="project-title" className="text-lg font-semibold text-[#F4EFE6] sm:text-2xl">{selected.title}</h3>
-            <button aria-label="Close project" onClick={close} className="studio-round shrink-0"><X size={20} /></button>
-          </div>
-          {selected.video ? <video key={selected.video} src={selected.video} autoPlay controls playsInline className="max-h-[65dvh] w-full bg-black" /> : selected.image ? <div className="relative flex min-h-48 items-center justify-center bg-[#071E23]">
-            <Image src={selected.images?.[slide] ?? selected.image} alt={`${selected.title} preview ${slide + 1}`} width={1400} height={800} className="max-h-[65dvh] w-full object-contain" />
-            {selected.images && selected.images.length > 1 && <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"><button onClick={() => changeSlide(-1)} aria-label="Previous image" className="studio-round"><ArrowLeft size={20} /></button><span className="rounded-full bg-[#071E23]/90 px-4 py-2 text-sm text-[#F4EFE6]">{slide + 1} / {selected.images.length}</span><button onClick={() => changeSlide(1)} aria-label="Next image" className="studio-round"><ArrowRight size={20} /></button></div>}
-          </div> : null}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6"><p className="max-w-xl text-sm text-[#A9C0BB]">{selected.description}</p>{selected.youtube && <a href={selected.youtube} target="_blank" rel="noopener noreferrer" className="studio-button studio-button-primary">Watch on YouTube <ArrowUpRight size={17} /></a>}</div>
-        </div>}
-      </dialog>
     </section>
   );
 }

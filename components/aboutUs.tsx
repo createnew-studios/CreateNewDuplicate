@@ -66,13 +66,13 @@ export default function AboutOwners({
 }: AboutOwnersProps) {
   return (
     <div className="bg-[#071E23] text-[#F4EFE6]">
-      <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-6 py-[60px] font-sans lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:px-[50px] lg:pt-[100px]">
+      <main className="mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-6 py-[60px] font-sans lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:px-[50px] lg:pt-[100px]">
 
         {/* About Section */}
         <section className="min-w-0">
-          <h2 className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
+          <h1 className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
             ABOUT US
-          </h2>
+          </h1>
 
           <div className="space-y-10">
             {details.map((text, index) => (
@@ -155,7 +155,7 @@ export default function AboutOwners({
             </article>
           ))}
         </section>
-      </div>
+      </main>
     </div>
   );
 }
