@@ -4,14 +4,12 @@
 import {
   MailIcon,
   CheckCircle,
-  MessageCircle,
   ArrowUpRight,
   ArrowRight,
   Loader2,
   Send,
 } from "lucide-react";
 
-import CenterButton from "./centerButton";
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { cardVariants } from "@/utils/motionConfig";
@@ -77,17 +75,10 @@ export default function ContactForm() {
       icon: MailIcon,
       external: false,
     },
-    {
-      label: "Chat on WhatsApp",
-      value: "+91 70616 65034",
-      href: "https://wa.me/917061665034",
-      icon: MessageCircle,
-      external: true,
-    },
   ];
 
   return (
-    <section className="relative w-full overflow-hidden py-12 text-white sm:py-16">
+    <section id="contact" className="relative w-full overflow-hidden py-12 text-white sm:py-16">
 
       
 
@@ -106,18 +97,6 @@ export default function ContactForm() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
-
-            {/* Eyebrow */}
-            <div className="mb-7 flex items-center gap-3">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#fdba80] opacity-40" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#fdba80]" />
-              </span>
-
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#fdba80] sm:text-xs">
-                Available for new projects
-              </span>
-            </div>
 
             {/* Main Heading */}
             <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-bold leading-[1.08] tracking-[-0.045em]">
@@ -369,19 +348,6 @@ export default function ContactForm() {
                     </>
                   )}
                 </motion.button>
-
-                {/* Alternative Contact Note */}
-                <p className="text-center text-xs leading-relaxed text-white/35">
-                  Prefer a quick chat?{" "}
-                  <a
-                    href="https://wa.me/917061665034"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#fdba80]/80 transition-colors hover:text-[#fdba80]"
-                  >
-                    Reach us on WhatsApp.
-                  </a>
-                </p>
 
               </form>
             </div>

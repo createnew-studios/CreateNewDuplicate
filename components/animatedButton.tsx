@@ -1,13 +1,12 @@
 
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function AnimatedButton({ text }: { text: string }) {
   return (
     <div className="inline-block overflow-hidden rounded-xl">
-      <a
-        target="_blank"
-        href="https://wa.me/917061665034"
-        rel="noopener noreferrer"
+      <Link
+        href="/#contact"
         className="group bg-[#FFD3AE] hover:bg-[#F4EFE6] text-[#071E23] px-4 py-2 text-sm font-medium shadow-lg transition-all duration-200 relative inline-block"
       >
         <div className="overflow-hidden text-nowrap">
@@ -25,7 +24,7 @@ export default function AnimatedButton({ text }: { text: string }) {
             </span>
           </span>
         </div>
-      </a>
+      </Link>
     </div>
   );
 }

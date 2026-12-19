@@ -1,133 +1,35 @@
-
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import AnimatedButton from "./animatedButton";
+
+const links = [
+  { label: "Home", href: "/#home" },
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Testimonials", href: "/#testimonials" },
+  { label: "Contact", href: "/#contact" },
+];
 
 export default function TopBar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
-
-  const navLinks = [
-    { name: "Home", href: "/#home" },
-    { name: "Works", href: "/works" },
-    { name: "Contact", href: "/#contact" },
-  ];
-
-  // Original working scroll functionality
-  const scrollToSection = (sectionId: string) => {
-    setMenuOpen(false);
-
-    if (pathname !== "/") {
-      window.location.href = `/#${sectionId}`;
-      return;
-    }
-
-    const section = document.getElementById(sectionId);
-
-    if (section) {
-      window.scrollTo({
-        top: section.offsetTop - 10,
-        behavior: "smooth",
-      });
-
-      window.history.pushState(null, "", `/#${sectionId}`);
-    }
-  };
-
-  // Handle navigation
-  const handleNavigation = (name: string) => {
-    if (name === "Works") {
-      setMenuOpen(false);
-      window.location.href = "/works";
-      return;
-    }
-
-    if (name === "Home") {
-      scrollToSection("home");
-      return;
-    }
-
-    if (name === "Contact") {
-      scrollToSection("contact");
-    }
-  };
-
+  const [open, setOpen] = useState(false);
   return (
-    <header className="fixed top-0 left-0 w-full z-50 px-4 md:px-8 pt-4">
-
-      <nav className="relative max-w-7xl mx-auto flex items-center justify-between px-5 md:px-7 py-0 rounded-2xl border border-[#A9C0BB]/15 bg-[#071E23]/50 backdrop-blur-lg">
-
-        {/* Logo */}
-        <button
-          onClick={() => scrollToSection("home")}
-          className="flex items-center"
-          aria-label="Go to homepage"
-        >
-          <Image
-            src="/CnLogo1.png"
-            alt="Logo"
-            width={160}
-            height={60}
-            priority
-            className="h-20 w-auto md:h-20"
-          />
-        </button>
-
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
-
-          {navLinks.map((link) => (
-            <button
-              key={link.name}
-              onClick={() => handleNavigation(link.name)}
-              className="text-sm text-[#A9C0BB] hover:text-[#FFD3AE] transition-colors duration-300"
-            >
-              {link.name}
-            </button>
-          ))}
-
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-8">
+      <nav aria-label="Main navigation" className="relative mx-auto flex max-w-[1440px] items-center justify-between gap-3 rounded-2xl border border-[#A9C0BB]/20 bg-[#071E23]/90 px-4 shadow-xl backdrop-blur-xl sm:px-6">
+        <Link href="/#home" onClick={() => setOpen(false)} aria-label="Create New home" className="shrink-0">
+          <Image src="/CnLogo1.png" alt="Create New logo" width={160} height={60} priority className="h-16 w-auto max-w-[155px] object-contain sm:h-[72px] sm:max-w-[180px]" />
+        </Link>
+        <div className="hidden items-center gap-7 lg:flex">
+          {links.map(link => <Link key={link.href} href={link.href} className="text-sm font-medium text-[#A9C0BB] transition hover:text-[#FFD3AE]">{link.label}</Link>)}
         </div>
-
-        {/* Chat Button - Desktop */}
-        <AnimatedButton text="Chat with us" />
-        {/* Mobile Menu Toggle */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          className="md:hidden text-[#F4EFE6] p-2"
-        >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
-
-        {/* Mobile Navigation */}
-        {menuOpen && (
-          <div className="absolute top-full left-0 w-full mt-3 p-5 rounded-2xl border border-[#A9C0BB]/15 bg-[#10343A] shadow-2xl md:hidden">
-
-            <div className="flex flex-col gap-1">
-
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => handleNavigation(link.name)}
-                  className="w-full text-left px-4 py-3 rounded-xl text-[#F4EFE6] hover:bg-[#071E23] hover:text-[#FFD3AE] transition-all duration-300"
-                >
-                  {link.name}
-                </button>
-              ))}
-
-            </div>
-
-            {/* Mobile Chat Button */}
-            <AnimatedButton text="Chat with us" />
-          </div>
-        )}
-
+        <Link href="/#contact" className="studio-button studio-button-primary studio-nav-cta" onClick={() => setOpen(false)}>Chat with us <ArrowUpRight size={16} /></Link>
+        <button className="rounded-lg p-3 text-[#F4EFE6] hover:bg-[#10343A] lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <X size={24} /> : <Menu size={24} />}</button>
+        {open && <div id="mobile-navigation" className="absolute inset-x-0 top-full mt-3 flex flex-col gap-1 rounded-2xl border border-[#A9C0BB]/20 bg-[#10343A] p-5 shadow-2xl lg:hidden">
+          {links.map(link => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-[#F4EFE6] hover:bg-[#071E23] hover:text-[#FFD3AE]">{link.label}</Link>)}
+          <Link href="/#contact" onClick={() => setOpen(false)} className="studio-button studio-button-primary mt-2">Chat with us <ArrowUpRight size={16} /></Link>
+        </div>}
       </nav>
     </header>
   );
