@@ -119,7 +119,7 @@ export default function ClientTestimonials() {
       aria-label="Client testimonials"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="flex items-end justify-between gap-4">
+        <div data-reveal="up" className="flex items-end justify-between gap-4">
           <div>
             <p className="mb-4 text-sm text-[#A9C0BB]">• Client testimonials</p>
             <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">
@@ -141,6 +141,8 @@ export default function ClientTestimonials() {
         </div>
 
         <motion.div
+          data-reveal="fade"
+          data-reveal-delay="1"
           className="relative mt-8 [perspective:1000px]"
           initial={false}
           animate={stageHeight === null ? undefined : { height: stageHeight }}

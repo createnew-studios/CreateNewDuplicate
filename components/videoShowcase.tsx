@@ -68,9 +68,11 @@ const GAP = "1.25rem";
 const VideoCard = memo(function VideoCard({
   video,
   active,
+  revealDelay,
 }: {
   video: VideoItem;
   active: boolean;
+  revealDelay: number;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -88,6 +90,8 @@ const VideoCard = memo(function VideoCard({
 
   return (
     <a
+      data-reveal="up"
+      data-reveal-delay={revealDelay}
       href={video.youtubeUrl}
       target="_blank"
       rel="noopener noreferrer"
@@ -220,7 +224,7 @@ export default function VideoShowcase({
       className={`bg-[#071E23] px-5 py-16 text-[#F4EFE6] md:px-5 ${className}`}
     >
       <div className="mx-auto max-w-[1600px]">
-        <header className="mb-8 flex items-end justify-between">
+        <header data-reveal="up" className="mb-8 flex items-end justify-between">
           <h2 className="text-5xl font-medium uppercase leading-none tracking-tighter text-[#F4EFE6] md:text-6xl">
             Selected Works
           </h2>
@@ -239,6 +243,7 @@ export default function VideoShowcase({
                   key={video.id}
                   video={video}
                   active={Math.floor(i / PER_PAGE) === page}
+                  revealDelay={i % PER_PAGE}
                 />
               ))}
             </div>

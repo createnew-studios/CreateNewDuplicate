@@ -50,7 +50,7 @@ export default function Footer({ id }: { id: string }) {
         <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
 
           {/* Brand Section */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <div data-reveal="up" className="flex flex-col items-center text-center lg:items-start lg:text-left">
 
             <div className="flex items-center gap-4">
               <Image
@@ -76,6 +76,8 @@ export default function Footer({ id }: { id: string }) {
 
           {/* Social Media Section */}
           <nav
+            data-reveal="up"
+            data-reveal-delay="1"
             aria-label="Social profiles"
             className="w-full lg:ml-auto lg:w-auto"
           >
@@ -147,7 +149,7 @@ export default function Footer({ id }: { id: string }) {
         </div>
 
         {/* Bottom Footer */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
+        <div data-reveal="fade" className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row">
 
           <p className="text-xs tracking-wide text-white/40">
             © {new Date().getFullYear()} Create New. All rights reserved.

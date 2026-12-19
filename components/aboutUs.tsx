@@ -70,7 +70,7 @@ export default function AboutOwners({
 
         {/* About Section */}
         <section className="min-w-0">
-          <h1 className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
+          <h1 data-reveal="up" className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
             ABOUT US
           </h1>
 
@@ -78,6 +78,8 @@ export default function AboutOwners({
             {details.map((text, index) => (
               <p
                 key={index}
+                data-reveal="up"
+                data-reveal-delay={index % 3}
                 className="break-words text-sm leading-[1.5] tracking-[-0.03em] text-[#F4EFE6] xl:text-[20px]"
               >
                 {text}
@@ -91,9 +93,11 @@ export default function AboutOwners({
           aria-label="Owners"
           className="flex flex-wrap justify-center gap-6 lg:flex-nowrap"
         >
-          {owners.map((o) => (
+          {owners.map((o, index) => (
             <article
               key={o.name}
+              data-reveal="up"
+              data-reveal-delay={index % 3}
               className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden sm:w-[330px] lg:w-[clamp(260px,24vw,330px)]"
             >
               {/* Owner Image */}

@@ -14,7 +14,6 @@ import {
 import CenterButton from "./centerButton";
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
-import { cardVariants } from "@/utils/motionConfig";
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-[#082629] px-4 py-3.5 text-sm text-white placeholder:text-white/30 outline-none transition-all duration-300 hover:border-white/20 focus:border-[#fdba80]/70 focus:ring-4 focus:ring-[#fdba80]/10";
@@ -98,13 +97,9 @@ export default function ContactForm() {
 
           {/* ================= LEFT SECTION ================= */}
 
-          <motion.div
+          <div
             className="min-w-0"
-            custom="left"
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            data-reveal="up"
           >
 
             {/* Eyebrow */}
@@ -195,17 +190,14 @@ export default function ContactForm() {
               })}
 
             </div>
-          </motion.div>
+          </div>
 
           {/* ================= RIGHT SECTION ================= */}
 
-          <motion.div
+          <div
             className="relative min-w-0"
-            custom="right"
-            variants={cardVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            data-reveal="up"
+            data-reveal-delay="1"
           >
 
             {/* Outer Glow */}
@@ -385,7 +377,7 @@ export default function ContactForm() {
 
               </form>
             </div>
-          </motion.div>
+          </div>
 
         </div>
       </div>

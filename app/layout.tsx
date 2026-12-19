@@ -5,6 +5,7 @@ import "./globals.css";
 import { McLaren } from "next/font/google";
 import SecurityBlocker from "@/components/securityBlocker";
 import TopBar from "@/components/topbar";
+import ScrollReveal from "@/components/scrollReveal";
 
 const mcLaren = McLaren({
   subsets: ["latin"],
@@ -45,6 +46,7 @@ export default function RootLayout({
         <SecurityBlocker />
         <TopBar />
         {children}
+        <ScrollReveal />
       </body>
     </html>
   );

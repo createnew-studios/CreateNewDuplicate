@@ -34,11 +34,11 @@ export default function ChannelsWorkedWith() {
 
   return (
     <section className="overflow-hidden border-b border-[#A9C0BB]/15 bg-[#071E23] py-16 text-[#F4EFE6]">
-      <h2 className="text-center text-sm font-medium text-[#A9C0BB]">
+      <h2 data-reveal="up" className="text-center text-sm font-medium text-[#A9C0BB]">
         Clients &amp; channels we&apos;ve worked with
       </h2>
 
-      <div className="mx-auto mt-6 max-w-5xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
+      <div data-reveal="fade" data-reveal-delay="1" className="mx-auto mt-6 max-w-5xl overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
         <motion.div
           className="flex w-max motion-reduce:!transform-none"
           animate={reduced ? { x: 0 } : { x: ["0%", "-50%"] }}
