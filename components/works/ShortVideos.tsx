@@ -21,33 +21,69 @@ import MediaModal, { glassButton } from "./MediaModal";
 type ShortVideo = {
   title: string;
   video?: string;
+  preview?: string;
   poster?: string;
 };
 
-// Add or remove your short videos here
+// Each gallery preview stays separate from the full player source.
+// Until the original uploads are ready, the full player uses the same preview clip.
 const shortVideos: ShortVideo[] = [
   {
-    title: "Hardest U.S. States to Invade",
-    // Read-only, commit-pinned original while the large MP4 is not yet in this repo.
-    video: "https://raw.githubusercontent.com/createnew-studios/Cn-Studios/b5131c132d09c805cbe3466d0b82cdd8adc7bcac/public/shortVideos/short-video1.mp4",
+    title: "Do France and the Netherlands Share a Border?",
+    preview: "/shortVideos/previews/france-netherlands-border.mp4",
+    video: "/shortVideos/previews/france-netherlands-border.mp4",
   },
   {
-    title: "China War With America",
+    title: "Which Country Is Closest to Space?",
+    preview: "/shortVideos/previews/country-closest-to-space.mp4",
+    video: "/shortVideos/previews/country-closest-to-space.mp4",
   },
   {
-    title: "Why North Korea Doesn't Mess With America",
+    title: "Why There's No Road Through the Darién Gap",
+    preview: "/shortVideos/previews/darien-gap.mp4",
+    video: "/shortVideos/previews/darien-gap.mp4",
   },
   {
-    title: "Invisible Plane Highway",
+    title: "The Different Americas Explained",
+    preview: "/shortVideos/previews/america.mp4",
+    video: "/shortVideos/previews/america.mp4",
   },
   {
-    title: "No Planes Over Tibet",
+    title: "Netherlands vs. Holland",
+    preview: "/shortVideos/previews/netherlands-holland.mp4",
+    video: "/shortVideos/previews/netherlands-holland.mp4",
   },
-  { title: "Short 6" },
-  { title: "Short 7" },
-  { title: "Short 8" },
-  { title: "Short 9" },
-  { title: "Short 10" },
+  {
+    title: "The Geography of Rio de Janeiro",
+    preview: "/shortVideos/previews/rio-de-janeiro.mp4",
+    video: "/shortVideos/previews/rio-de-janeiro.mp4",
+  },
+  {
+    title: "60 Seconds of Surprising Geography Facts",
+    preview: "/shortVideos/previews/surprising-geography-facts.mp4",
+    video: "/shortVideos/previews/surprising-geography-facts.mp4",
+  },
+  {
+    title: "The Tiny Rock With a Huge Ocean Claim",
+    preview: "/shortVideos/previews/tiny-rock.mp4",
+    video: "/shortVideos/previews/tiny-rock.mp4",
+  },
+  {
+    title: "Which Countries Gave Us Famous Brands?",
+    preview: "/shortVideos/previews/what-country-gave.mp4",
+    video: "/shortVideos/previews/what-country-gave.mp4",
+  },
+  {
+    title: "Why Are There Two Congos?",
+    preview: "/shortVideos/previews/two-congos.mp4",
+    video: "/shortVideos/previews/two-congos.mp4",
+  },
+  {
+    title: "Could the United Kingdom Break Up?",
+    preview: "/shortVideos/previews/uk-break-up.mp4",
+    video: "/shortVideos/previews/uk-break-up.mp4",
+  },
+  { title: "Short 12" },
 ];
 
 // ==================== TIME FORMAT ====================

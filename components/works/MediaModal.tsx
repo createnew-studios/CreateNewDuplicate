@@ -76,7 +76,8 @@ export default function MediaModal({
       for (const { video, autoplay, wasPlaying } of previews) {
         if (!video.isConnected) continue;
         video.autoplay = autoplay;
-        if (autoplay || wasPlaying) {
+        const visible = video.dataset.shortPreviewVisible;
+        if (visible === "true" || (visible === undefined && (autoplay || wasPlaying))) {
           video.muted = true;
           // Resume the existing loop at its paused position.
           void video.play().catch(() => {});
@@ -154,6 +155,7 @@ export default function MediaModal({
   return createPortal(
     <div
       ref={modalRef}
+      data-work-media-modal=""
       role="dialog"
       aria-modal="true"
       aria-label={title}

@@ -16,6 +16,7 @@ export type GalleryItem = {
   title: string;
   poster?: string;
   video?: string;
+  preview?: string;
   url?: string;
 };
 
@@ -69,6 +70,43 @@ export default function GallerySlider({
       observer.disconnect();
     };
   }, [items.length]);
+
+  // Play only the visible muted Shorts previews. Off-screen cards don't
+  // compete for network bandwidth or video decoding resources.
+  useEffect(() => {
+    if (!vertical || !trackRef.current) return;
+    const previews = Array.from(
+      trackRef.current.querySelectorAll<HTMLVideoElement>("video[data-short-preview]")
+    );
+    const syncPreview = (video: HTMLVideoElement, visible: boolean) => {
+      video.dataset.shortPreviewVisible = String(visible);
+      if (visible && !document.querySelector("[data-work-media-modal]")) {
+        video.muted = true;
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      previews.forEach((video) => syncPreview(video, true));
+      return () => previews.forEach((video) => video.pause());
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          syncPreview(entry.target as HTMLVideoElement, entry.isIntersecting && entry.intersectionRatio > 0);
+        }
+      },
+      { threshold: [0, 0.01] }
+    );
+    previews.forEach((video) => observer.observe(video));
+    return () => {
+      observer.disconnect();
+      previews.forEach((video) => video.pause());
+    };
+  }, [vertical, items.length]);
 
   // Scroll carousel
   const scroll = (direction: number) => {
@@ -140,6 +178,7 @@ export default function GallerySlider({
         {items.map((item, index) => {
           const isPlaceholder = vertical && !item.video && !item.url;
           const isVideo = Boolean(item.video || item.url) || isPlaceholder;
+          const previewSource = vertical ? item.preview || item.video : item.video;
 
           return (
             <button
@@ -156,7 +195,7 @@ export default function GallerySlider({
             >
 
               {/* Thumbnail */}
-              {item.poster && !(vertical && item.video) ? (
+              {item.poster && !(vertical && previewSource) ? (
                 <Image
                   src={item.poster}
                   alt={item.title}
@@ -168,16 +207,15 @@ export default function GallerySlider({
                   }
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-              ) : item.video ? (
+              ) : previewSource ? (
                 <video
-                  src={vertical ? item.video : `${item.video}#t=0.1`}
+                  src={vertical ? previewSource : `${previewSource}#t=0.1`}
                   poster={vertical ? item.poster : undefined}
                   data-short-preview={vertical ? "" : undefined}
-                  autoPlay={vertical}
                   loop={vertical}
                   muted
                   playsInline
-                  preload={vertical ? "auto" : "metadata"}
+                  preload={vertical ? "none" : "metadata"}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
