@@ -1,7 +1,7 @@
 
 import ShortVideos from "@/components/works/ShortVideos";
 import LongVideos from "@/components/works/LongVideos";
-import ImageGallery from "@/components/works/ImageGallery";
+import DocumentaryMapVideos from "@/components/works/DocumentaryMapVideos";
 import Footer from "@/components/footer";
 
 export default function WorksPage() {
@@ -28,8 +28,8 @@ export default function WorksPage() {
         {/* Long-form Videos */}
         <LongVideos />
 
-        {/* Documentary Images */}
-        <ImageGallery />
+        {/* Documentary Map Videos */}
+        <DocumentaryMapVideos />
 
         {/* Motion Graphics */}
         <LongVideos

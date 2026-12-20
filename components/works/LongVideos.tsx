@@ -40,10 +40,9 @@ const longVideos: LongVideo[] = [
     url: "https://youtu.be/VbqgUB5hdr8",
   },
   {
-    title: "Coming Soon",
-    poster: "",
-    url: "",
-    placeholder: true,
+    title: "Operation Sindoor: Storytelling Through Maps",
+    poster: "/longVideos/operation-sindoor.jpg",
+    url: "https://youtu.be/FYPZ2KGh1t4",
   },
 ];
 
