@@ -44,6 +44,7 @@ export default function TopBar() {
   // Handle navigation
   const handleNavigation = (name: string) => {
     if (name === "Works") {
+      window.dispatchEvent(new Event("create-new:leave-showreel"));
       setMenuOpen(false);
       window.location.href = "/works";
       return;

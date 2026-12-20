@@ -182,7 +182,8 @@
 
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import HeroShowreel from "./heroShowreel";
 import { Inter } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -191,19 +192,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
-const VIDEO_ID = "wYlIIqKtxz8";
-
-const EMBED_SRC =
-  `https://www.youtube.com/embed/${VIDEO_ID}` +
-  `?autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}&controls=1&playsinline=1` +
-  `&enablejsapi=1&modestbranding=1&rel=0&iv_load_policy=3`;
-
 const TITLE_SIZE = "clamp(2.4rem, 11.5vw, 17rem)";
 
 const BOX_CLASSES = [
-  "w-[calc(100vw-1.5rem)] aspect-video rounded-lg",
-  "md:aspect-auto md:w-[calc(100vw-4rem)] md:h-[calc(100svh-7rem)] md:rounded-xl",
-  "lg:w-[calc(100vw-8rem)] lg:h-[calc(100svh-10rem)]",
+  "aspect-video w-[calc(100vw-1.5rem)] max-w-[calc((100svh-7rem)*16/9)] rounded-lg",
+  "md:w-[calc(100vw-4rem)] md:rounded-xl",
+  "lg:w-[calc(100vw-8rem)] lg:max-w-[calc((100svh-10rem)*16/9)]",
 ].join(" ");
 
 type HeroProps = { id?: string };
@@ -213,43 +207,9 @@ const TITLE = "CREATE NEW";
 export default function KaciSmithHero({ id }: HeroProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const tagRef = useRef<HTMLParagraphElement>(null);
-
-  // Unmute video on first user interaction
-  useEffect(() => {
-    const events = ["pointerdown", "keydown", "touchend"];
-
-    const unmute = () => {
-      const win = iframeRef.current?.contentWindow;
-      if (!win) return;
-
-      const send = (func: string, args: unknown[] = []) =>
-        win.postMessage(
-          JSON.stringify({ event: "command", func, args }),
-          "*"
-        );
-
-      send("unMute");
-      send("setVolume", [100]);
-      send("playVideo");
-
-      events.forEach((e) =>
-        window.removeEventListener(e, unmute)
-      );
-    };
-
-    events.forEach((e) =>
-      window.addEventListener(e, unmute, { passive: true })
-    );
-
-    return () =>
-      events.forEach((e) =>
-        window.removeEventListener(e, unmute)
-      );
-  }, []);
 
   useLayoutEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -407,14 +367,7 @@ export default function KaciSmithHero({ id }: HeroProps) {
               className={`pointer-events-auto overflow-hidden bg-[#10343A] shadow-2xl ring-1 ring-[#FFD3AE]/15 will-change-transform ${BOX_CLASSES}`}
               style={{ transform: "translateY(100vh)" }}
             >
-              <iframe
-                ref={iframeRef}
-                title="Kaci Smith 2026 showreel"
-                src={EMBED_SRC}
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-                className="h-full w-full border-0"
-              />
+              <HeroShowreel />
             </div>
           </div>
 
