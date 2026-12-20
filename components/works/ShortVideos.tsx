@@ -20,7 +20,7 @@ import MediaModal, { glassButton } from "./MediaModal";
 
 type ShortVideo = {
   title: string;
-  video: string;
+  video?: string;
   poster?: string;
 };
 
@@ -33,20 +33,21 @@ const shortVideos: ShortVideo[] = [
   },
   {
     title: "China War With America",
-    video: "/shortVideos/short-video2.mp4",
   },
   {
     title: "Why North Korea Doesn't Mess With America",
-    video: "/shortVideos/short-video3.mp4",
   },
   {
     title: "Invisible Plane Highway",
-    video: "/shortVideos/short-video4.mp4",
   },
   {
     title: "No Planes Over Tibet",
-    video: "/shortVideos/short-video5.mp4",
   },
+  { title: "Short 6" },
+  { title: "Short 7" },
+  { title: "Short 8" },
+  { title: "Short 9" },
+  { title: "Short 10" },
 ];
 
 // ==================== TIME FORMAT ====================
@@ -372,13 +373,15 @@ export default function ShortVideos() {
     setActiveIndex((current) => {
       if (current === null) return null;
 
-      return Math.max(
-        0,
-        Math.min(
-          shortVideos.length - 1,
-          current + direction
-        )
-      );
+      // Empty slots are reserved for future uploads, not playable items.
+      for (
+        let next = current + direction;
+        next >= 0 && next < shortVideos.length;
+        next += direction
+      ) {
+        if (shortVideos[next].video) return next;
+      }
+      return current;
     });
   };
 
@@ -394,15 +397,15 @@ export default function ShortVideos() {
       />
 
       {/* Short Video Modal */}
-      {activeVideo && activeIndex !== null && (
+      {activeVideo?.video && activeIndex !== null && (
         <MediaModal
           title={activeVideo.title}
           vertical
           onClose={() => setActiveIndex(null)}
           onPrevious={() => navigate(-1)}
           onNext={() => navigate(1)}
-          hasPrevious={activeIndex > 0}
-          hasNext={activeIndex < shortVideos.length - 1}
+          hasPrevious={shortVideos.slice(0, activeIndex).some((item) => item.video)}
+          hasNext={shortVideos.slice(activeIndex + 1).some((item) => item.video)}
         >
           <ShortVideoPlayer
             key={activeIndex}
