@@ -12,8 +12,8 @@ const navLinks = [
   { name: "Works", section: "work" },
   { name: "Testimonials", section: "testimonials" },
   { name: "About", section: "about" },
-  { name: "FAQs", section: "faq" },
   { name: "Contact", section: "contact" },
+  { name: "FAQs", section: "faq" },
 ] as const;
 
 type NavName = (typeof navLinks)[number]["name"];
@@ -27,8 +27,7 @@ export default function TopBar() {
   const desktopNavRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
-  // Use the actual section positions, not menu order (Contact and FAQs
-  // appear in a different order on the home page).
+  // Use the actual section positions, not menu order.
   useEffect(() => {
     if (pathname !== "/") return;
     const sections = navLinks.flatMap(({ name, section }) => {
@@ -177,7 +176,7 @@ export default function TopBar() {
               key={link.name}
               onClick={() => handleNavigation(link.name)}
               aria-current={currentValue(link.name)}
-              className={`text-sm transition-colors duration-[400ms] motion-reduce:transition-none hover:text-[#FFD3AE] ${activeSection === link.name ? "text-[#FFD3AE]" : "text-[#A9C0BB]"}`}
+              className={`text-lg transition-colors duration-[400ms] motion-reduce:transition-none hover:text-[#FFD3AE] ${activeSection === link.name ? "text-[#FFD3AE]" : "text-[#DCE7E5]"}`}
             >
               {link.name}
             </button>
@@ -213,7 +212,7 @@ export default function TopBar() {
                   key={link.name}
                   onClick={() => handleNavigation(link.name)}
                   aria-current={currentValue(link.name)}
-                  className={`w-full text-left px-4 py-3 rounded-xl hover:bg-[#071E23] hover:text-[#FFD3AE] transition-colors duration-[400ms] motion-reduce:transition-none ${activeSection === link.name ? "text-[#FFD3AE]" : "text-[#F4EFE6]"}`}
+                  className={`w-full text-left text-lg px-4 py-3 rounded-xl hover:bg-[#071E23] hover:text-[#FFD3AE] transition-colors duration-[400ms] motion-reduce:transition-none ${activeSection === link.name ? "text-[#FFD3AE]" : "text-[#DCE7E5]"}`}
                 >
                   <span className="relative inline-block">
                     {link.name}
