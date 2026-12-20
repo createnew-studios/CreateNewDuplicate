@@ -4,6 +4,9 @@
 import {
   MailIcon,
   CheckCircle,
+  Check,
+  Copy,
+  AlertCircle,
   MessageCircle,
   ArrowUpRight,
   ArrowRight,
@@ -12,7 +15,7 @@ import {
 } from "lucide-react";
 
 import CenterButton from "./centerButton";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { cardVariants } from "@/utils/motionConfig";
 
@@ -26,6 +29,42 @@ export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [copyFeedback, setCopyFeedback] = useState<{ value: string; status: "copied" | "failed" } | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+  }, []);
+
+  const copyContact = async (value: string) => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    } catch {
+      // Keep copying available when the async Clipboard API is unavailable.
+      const field = document.createElement("textarea");
+      const previousFocus = document.activeElement;
+      field.value = value;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      field.setAttribute("readonly", "");
+      document.body.appendChild(field);
+      field.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      } finally {
+        field.remove();
+        if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+      }
+    }
+
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    setCopyFeedback({ value, status: copied ? "copied" : "failed" });
+    copyTimer.current = setTimeout(() => setCopyFeedback(null), 1800);
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -144,55 +183,81 @@ export default function ContactForm() {
 
               {contactLinks.map((contact) => {
                 const Icon = contact.icon;
+                const feedback = copyFeedback?.value === contact.value ? copyFeedback.status : null;
+                const copyLabel = contact.external ? "Copy phone number" : "Copy email address";
+                const CopyIcon = feedback === "copied" ? Check : feedback === "failed" ? AlertCircle : Copy;
 
                 return (
-                  <motion.a
+                  <motion.div
                     key={contact.label}
-                    href={contact.href}
-                    target={contact.external ? "_blank" : undefined}
-                    rel={
-                      contact.external
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
                     whileHover={{ x: 5 }}
                     transition={{
                       type: "spring",
                       stiffness: 300,
                       damping: 22,
                     }}
-                    className="group flex min-w-0 items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition-colors duration-300 hover:border-[#fdba80]/30 hover:bg-[#fdba80]/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba80]"
+                    className="group relative flex min-w-0 items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 pr-12 transition-colors duration-300 hover:border-[#fdba80]/30 hover:bg-[#fdba80]/[0.04]"
                   >
+                    <a
+                      href={contact.href}
+                      target={contact.external ? "_blank" : undefined}
+                      rel={contact.external ? "noopener noreferrer" : undefined}
+                      className="flex min-w-0 flex-1 items-center gap-4 focus-visible:outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-[#fdba80]"
+                    >
+                      {/* Contact Icon */}
+                      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#fdba80]/10 bg-[#fdba80]/10 transition-colors duration-300 group-hover:bg-[#fdba80]/20">
+                        <Icon
+                          size={21}
+                          strokeWidth={1.7}
+                          className="text-[#fdba80]"
+                        />
+                      </div>
 
-                    {/* Contact Icon */}
-                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-[#fdba80]/10 bg-[#fdba80]/10 transition-colors duration-300 group-hover:bg-[#fdba80]/20">
-                      <Icon
-                        size={21}
+                      {/* Contact Details */}
+                      <div className="min-w-0 flex-1">
+                        <p className="mb-1 text-xs text-white/40">
+                          {contact.label}
+                        </p>
+
+                        <p className="break-all text-xs font-medium text-white/90 sm:text-sm">
+                          {contact.value}
+                        </p>
+                      </div>
+
+                      {/* External Arrow */}
+                      <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
+                        <ArrowUpRight
+                          size={18}
+                          className="shrink-0 text-white/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#fdba80]"
+                        />
+                      </span>
+                    </a>
+
+                    <motion.button
+                      type="button"
+                      aria-label={copyLabel}
+                      title={feedback === "copied" ? "Copied!" : feedback === "failed" ? "Couldn't copy. Try again." : copyLabel}
+                      onClick={() => void copyContact(contact.value)}
+                      whileHover={{ scale: 1.08 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                      className="relative z-10 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#fdba80]/10 bg-[#fdba80]/10 text-white/70 transition-colors duration-300 hover:border-[#fdba80]/30 hover:bg-[#fdba80]/20 hover:text-[#fdba80] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fdba80]"
+                    >
+                      <CopyIcon
+                        size={17}
                         strokeWidth={1.7}
-                        className="text-[#fdba80]"
+                        aria-hidden="true"
+                        className={feedback ? "text-[#fdba80]" : undefined}
                       />
-                    </div>
-
-                    {/* Contact Details */}
-                    <div className="min-w-0 flex-1">
-                      <p className="mb-1 text-xs text-white/40">
-                        {contact.label}
-                      </p>
-
-                      <p className="break-all text-xs font-medium text-white/90 sm:text-sm">
-                        {contact.value}
-                      </p>
-                    </div>
-
-                    {/* External Arrow */}
-                    <ArrowUpRight
-                      size={18}
-                      className="shrink-0 text-white/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#fdba80]"
-                    />
-
-                  </motion.a>
+                    </motion.button>
+                  </motion.div>
                 );
               })}
+              <span role="status" className="sr-only">
+                {copyFeedback?.status === "copied"
+                  ? (copyFeedback.value.includes("@") ? "Email address copied." : "Phone number copied.")
+                  : copyFeedback?.status === "failed" ? "Could not copy. Please try again." : ""}
+              </span>
 
             </div>
           </motion.div>
