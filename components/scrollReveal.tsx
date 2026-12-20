@@ -26,8 +26,15 @@ export default function ScrollReveal() {
     );
 
     for (const element of elements) {
-      // Never hide content already visible at hydration or after a hash jump.
-      if (element.getBoundingClientRect().top < window.innerHeight) continue;
+      // The Works page opts in to entrances for its initially visible content.
+      // All other pages keep the existing behavior at hydration and hash jumps.
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        if (rect.bottom > 0 && element.hasAttribute("data-reveal-on-load")) {
+          element.dataset.revealState = "entered";
+        }
+        continue;
+      }
       element.dataset.revealState = "pending";
       observer.observe(element);
     }
