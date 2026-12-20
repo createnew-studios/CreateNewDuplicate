@@ -10,7 +10,7 @@ export default function WorksPage() {
       <div className="mx-auto max-w-[1800px] px-5 pb-20 md:px-10 lg:px-12">
 
         {/* Page Heading */}
-        <header className="pb-10 md:pb-12">
+        <header data-reveal="up" data-reveal-on-load data-reveal-state="entered" className="pb-10 md:pb-12">
           <h1 className="text-5xl font-bold leading-none tracking-[-0.06em] sm:text-6xl md:text-8xl">
             Selected Work.
           </h1>
