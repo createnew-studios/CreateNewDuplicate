@@ -1,5 +1,9 @@
 
+"use client";
+
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
+import { cardVariants } from "@/utils/motionConfig";
 
 const OWNERS = [
   {
@@ -64,13 +68,29 @@ export default function AboutOwners({
   owners = OWNERS,
   details = DETAILS,
 }: AboutOwnersProps) {
+  const reduceMotion = useReducedMotion();
+  const entranceVariants = reduceMotion
+    ? {
+        hidden: { opacity: 1, x: 0, y: 0 },
+        visible: { opacity: 1, x: 0, y: 0, transition: { duration: 0 } },
+      }
+    : cardVariants;
+
   return (
     <div className="bg-[#071E23] text-[#F4EFE6]">
       <main className="mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-6 py-[60px] font-sans lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:px-[50px] lg:pt-[100px]">
 
         {/* About Section */}
-        <section className="min-w-0">
-          <h1 data-reveal="up" className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
+        <motion.section
+          className="min-w-0"
+          custom="left"
+          variants={entranceVariants}
+          initial={reduceMotion ? false : "hidden"}
+          animate={reduceMotion ? "visible" : undefined}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <h1 className="mb-9 text-[34px] font-medium leading-none tracking-[-0.04em] text-[#F4EFE6] sm:mb-14 sm:text-[64px]">
             ABOUT US
           </h1>
 
@@ -78,26 +98,28 @@ export default function AboutOwners({
             {details.map((text, index) => (
               <p
                 key={index}
-                data-reveal="up"
-                data-reveal-delay={index % 3}
                 className="break-words text-sm leading-[1.5] tracking-[-0.03em] text-[#F4EFE6] xl:text-[20px]"
               >
                 {text}
               </p>
             ))}
           </div>
-        </section>
+        </motion.section>
 
         {/* Owners Section */}
-        <section
+        <motion.section
           aria-label="Owners"
           className="flex flex-wrap justify-center gap-6 lg:flex-nowrap"
+          custom="right"
+          variants={entranceVariants}
+          initial={reduceMotion ? false : "hidden"}
+          animate={reduceMotion ? "visible" : undefined}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
         >
-          {owners.map((o, index) => (
+          {owners.map((o) => (
             <article
               key={o.name}
-              data-reveal="up"
-              data-reveal-delay={index % 3}
               className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden sm:w-[330px] lg:w-[clamp(260px,24vw,330px)]"
             >
               {/* Owner Image */}
@@ -158,7 +180,7 @@ export default function AboutOwners({
               />
             </article>
           ))}
-        </section>
+        </motion.section>
       </main>
     </div>
   );
