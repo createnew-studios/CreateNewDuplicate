@@ -45,7 +45,7 @@ export default function MediaModal({
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Prevent background scrolling
+  // Prevent background scrolling and pause the looping Shorts behind the modal.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousFocus =
@@ -53,11 +53,35 @@ export default function MediaModal({
 
     document.body.style.overflow = "hidden";
 
+    const previews = Array.from(
+      document.querySelectorAll<HTMLVideoElement>("video[data-short-preview]")
+    ).map((video) => ({
+      video,
+      autoplay: video.autoplay,
+      wasPlaying: !video.paused,
+    }));
+
+    for (const { video } of previews) {
+      // Disable autoplay as well as pausing, even if a preview is still loading.
+      video.autoplay = false;
+      video.pause();
+    }
+
     closeRef.current?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
+
+      for (const { video, autoplay, wasPlaying } of previews) {
+        if (!video.isConnected) continue;
+        video.autoplay = autoplay;
+        if (autoplay || wasPlaying) {
+          video.muted = true;
+          // Resume the existing loop at its paused position.
+          void video.play().catch(() => {});
+        }
+      }
     };
   }, []);
 
