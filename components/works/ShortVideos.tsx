@@ -1,0 +1,415 @@
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  RotateCcw,
+  RotateCw,
+  Maximize,
+  Minimize,
+} from "lucide-react";
+
+import GallerySlider from "./GallerySlider";
+import MediaModal, { glassButton } from "./MediaModal";
+
+// ==================== VIDEO DATA ====================
+
+type ShortVideo = {
+  title: string;
+  video: string;
+  poster?: string;
+};
+
+// Add or remove your short videos here
+const shortVideos: ShortVideo[] = [
+  {
+    title: "Hardest U.S. States to Invade",
+    // Read-only, commit-pinned original while the large MP4 is not yet in this repo.
+    video: "https://raw.githubusercontent.com/createnew-studios/Cn-Studios/b5131c132d09c805cbe3466d0b82cdd8adc7bcac/public/shortVideos/short-video1.mp4",
+  },
+  {
+    title: "China War With America",
+    video: "/shortVideos/short-video2.mp4",
+  },
+  {
+    title: "Why North Korea Doesn't Mess With America",
+    video: "/shortVideos/short-video3.mp4",
+  },
+  {
+    title: "Invisible Plane Highway",
+    video: "/shortVideos/short-video4.mp4",
+  },
+  {
+    title: "No Planes Over Tibet",
+    video: "/shortVideos/short-video5.mp4",
+  },
+];
+
+// ==================== TIME FORMAT ====================
+
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds)) return "0:00";
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = Math.floor(seconds % 60);
+
+  return `${minutes}:${remaining.toString().padStart(2, "0")}`;
+}
+
+// ==================== SHORT VIDEO PLAYER ====================
+
+function ShortVideoPlayer({
+  item,
+}: {
+  item: ShortVideo;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [error, setError] = useState(false);
+
+  // Detect fullscreen changes
+  useEffect(() => {
+    const updateFullscreen = () => {
+      setFullscreen(
+        document.fullscreenElement === playerRef.current
+      );
+    };
+
+    document.addEventListener(
+      "fullscreenchange",
+      updateFullscreen
+    );
+
+    return () => {
+      document.removeEventListener(
+        "fullscreenchange",
+        updateFullscreen
+      );
+    };
+  }, []);
+
+  // Play or pause
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.paused) {
+      video.play().catch(() => setPlaying(false));
+    } else {
+      video.pause();
+    }
+  };
+
+  // Skip forward or backward
+  const skip = (seconds: number) => {
+    const video = videoRef.current;
+
+    if (!video || !Number.isFinite(video.duration)) return;
+
+    video.currentTime = Math.max(
+      0,
+      Math.min(
+        video.duration,
+        video.currentTime + seconds
+      )
+    );
+  };
+
+  // Mute or unmute
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = !video.muted;
+    setMuted(video.muted);
+  };
+
+  // Seek video
+  const seekVideo = (time: number) => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = time;
+    setCurrentTime(time);
+  };
+
+  // Enter or exit actual browser fullscreen
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (playerRef.current?.requestFullscreen) {
+        await playerRef.current.requestFullscreen();
+      } else {
+        const video = videoRef.current as
+          | (HTMLVideoElement & {
+              webkitEnterFullscreen?: () => void;
+            })
+          | null;
+
+        video?.webkitEnterFullscreen?.();
+      }
+    } catch {
+      // Keep the modal open if fullscreen is unsupported
+    }
+  };
+
+  const progress =
+    duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  return (
+    <div
+      ref={playerRef}
+      className="group/player relative aspect-[9/16] w-full overflow-hidden bg-black fullscreen:h-full fullscreen:w-full"
+    >
+
+      {/* Video */}
+      <video
+        ref={videoRef}
+        src={item.video}
+        poster={item.poster}
+        autoPlay
+        playsInline
+        preload="auto"
+        onClick={togglePlay}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => setError(true)}
+        onTimeUpdate={(event) =>
+          setCurrentTime(event.currentTarget.currentTime)
+        }
+        onLoadedMetadata={(event) =>
+          setDuration(
+            Number.isFinite(event.currentTarget.duration)
+              ? event.currentTarget.duration
+              : 0
+          )
+        }
+        onDurationChange={(event) =>
+          setDuration(
+            Number.isFinite(event.currentTarget.duration)
+              ? event.currentTarget.duration
+              : 0
+          )
+        }
+        onVolumeChange={(event) =>
+          setMuted(event.currentTarget.muted)
+        }
+        className="absolute inset-0 h-full w-full cursor-pointer object-contain"
+      />
+
+      {/* Video Title */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-5 pb-14 pt-5">
+        <h3 className="text-base font-semibold md:text-xl">
+          {item.title}
+        </h3>
+      </div>
+
+      {/* Center Playback Controls */}
+      <div
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center gap-4 transition-opacity duration-300 ${
+          playing
+            ? "opacity-0 group-hover/player:opacity-100 group-focus-within/player:opacity-100"
+            : "opacity-100"
+        }`}
+      >
+
+        {/* Rewind 10 Seconds */}
+        <button
+          type="button"
+          onClick={() => skip(-10)}
+          aria-label="Rewind 10 seconds"
+          className={`${glassButton} pointer-events-auto relative h-11 w-11 md:h-14 md:w-14`}
+        >
+          <RotateCcw size={24} />
+
+          <span className="absolute mt-1 text-[9px] font-bold">
+            10
+          </span>
+        </button>
+
+        {/* Play / Pause */}
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={playing ? "Pause video" : "Play video"}
+          className={`${glassButton} pointer-events-auto h-16 w-16 md:h-20 md:w-20`}
+        >
+          {playing ? (
+            <Pause size={28} fill="currentColor" />
+          ) : (
+            <Play
+              size={28}
+              fill="currentColor"
+              className="ml-1"
+            />
+          )}
+        </button>
+
+        {/* Forward 10 Seconds */}
+        <button
+          type="button"
+          onClick={() => skip(10)}
+          aria-label="Forward 10 seconds"
+          className={`${glassButton} pointer-events-auto relative h-11 w-11 md:h-14 md:w-14`}
+        >
+          <RotateCw size={24} />
+
+          <span className="absolute mt-1 text-[9px] font-bold">
+            10
+          </span>
+        </button>
+
+      </div>
+
+      {/* Bottom Controls */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pb-4 pt-14 md:px-4 md:pb-5">
+        <div className="flex items-center gap-2 md:gap-3">
+
+          {/* Volume Button */}
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute" : "Mute"}
+            className={`${glassButton} h-9 w-9 md:h-11 md:w-11`}
+          >
+            {muted ? (
+              <VolumeX size={18} />
+            ) : (
+              <Volume2 size={18} />
+            )}
+          </button>
+
+          {/* Current Time */}
+          <span className="shrink-0 text-[10px] font-semibold tabular-nums md:text-xs">
+            {formatTime(currentTime)}
+          </span>
+
+          {/* Progress Bar */}
+          <input
+            type="range"
+            min={0}
+            max={duration}
+            step={0.01}
+            value={currentTime}
+            disabled={duration === 0}
+            onChange={(event) =>
+              seekVideo(Number(event.target.value))
+            }
+            aria-label="Video progress"
+            style={{
+              background: `linear-gradient(to right, white ${progress}%, rgba(255,255,255,0.35) ${progress}%)`,
+            }}
+            className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-white [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
+          />
+
+          {/* Total Duration */}
+          <span className="shrink-0 text-[10px] font-semibold tabular-nums md:text-xs">
+            {formatTime(duration)}
+          </span>
+
+          {/* Fullscreen Button */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={
+              fullscreen
+                ? "Exit fullscreen"
+                : "Enter fullscreen"
+            }
+            className={`${glassButton} h-9 w-9 md:h-11 md:w-11`}
+          >
+            {fullscreen ? (
+              <Minimize size={18} />
+            ) : (
+              <Maximize size={18} />
+            )}
+          </button>
+
+        </div>
+      </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 p-5 text-center">
+          <p className="font-semibold">
+            Video unavailable
+          </p>
+
+          <p className="mt-2 break-all text-sm text-white/50">
+            Check file path: {item.video}
+          </p>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+// ==================== MAIN SHORT VIDEOS SECTION ====================
+
+export default function ShortVideos() {
+  const [activeIndex, setActiveIndex] =
+    useState<number | null>(null);
+
+  const activeVideo =
+    activeIndex !== null
+      ? shortVideos[activeIndex]
+      : null;
+
+  const navigate = (direction: number) => {
+    setActiveIndex((current) => {
+      if (current === null) return null;
+
+      return Math.max(
+        0,
+        Math.min(
+          shortVideos.length - 1,
+          current + direction
+        )
+      );
+    });
+  };
+
+  return (
+    <>
+      {/* Short Video Gallery */}
+      <GallerySlider
+        title="Short-form Videos"
+        description="Vertical map storytelling and geography shorts."
+        items={shortVideos}
+        vertical
+        onSelect={setActiveIndex}
+      />
+
+      {/* Short Video Modal */}
+      {activeVideo && activeIndex !== null && (
+        <MediaModal
+          title={activeVideo.title}
+          vertical
+          onClose={() => setActiveIndex(null)}
+          onPrevious={() => navigate(-1)}
+          onNext={() => navigate(1)}
+          hasPrevious={activeIndex > 0}
+          hasNext={activeIndex < shortVideos.length - 1}
+        >
+          <ShortVideoPlayer
+            key={activeIndex}
+            item={activeVideo}
+          />
+        </MediaModal>
+      )}
+    </>
+  );
+}
