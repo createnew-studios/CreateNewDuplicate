@@ -138,14 +138,16 @@ export default function GallerySlider({
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, index) => {
-          const isVideo = Boolean(item.video || item.url);
+          const isPlaceholder = vertical && !item.video && !item.url;
+          const isVideo = Boolean(item.video || item.url) || isPlaceholder;
 
           return (
             <button
               type="button"
               key={`${item.title}-${index}`}
               onClick={() => onSelect(index)}
-              aria-label={`${isVideo ? "Play" : "View"} ${item.title}`}
+              disabled={isPlaceholder}
+              aria-label={isPlaceholder ? `${item.title} (video coming soon)` : `${isVideo ? "Play" : "View"} ${item.title}`}
               className={`group relative shrink-0 snap-start overflow-hidden rounded-2xl bg-[#252525] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
                 vertical
                   ? "aspect-[9/16] w-[44%] sm:w-[30%] lg:w-[calc((100%_-_60px)/4)] xl:w-[calc((100%_-_80px)/5)]"
@@ -154,7 +156,7 @@ export default function GallerySlider({
             >
 
               {/* Thumbnail */}
-              {item.poster ? (
+              {item.poster && !(vertical && item.video) ? (
                 <Image
                   src={item.poster}
                   alt={item.title}
@@ -168,10 +170,13 @@ export default function GallerySlider({
                 />
               ) : item.video ? (
                 <video
-                  src={`${item.video}#t=0.1`}
+                  src={vertical ? item.video : `${item.video}#t=0.1`}
+                  poster={vertical ? item.poster : undefined}
+                  autoPlay={vertical}
+                  loop={vertical}
                   muted
                   playsInline
-                  preload="metadata"
+                  preload={vertical ? "auto" : "metadata"}
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
