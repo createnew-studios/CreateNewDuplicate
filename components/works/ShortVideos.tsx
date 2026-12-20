@@ -83,7 +83,11 @@ const shortVideos: ShortVideo[] = [
     preview: "/shortVideos/previews/uk-break-up.mp4",
     video: "/shortVideos/full/UK%20break%20up.mp4",
   },
-  { title: "Short 12" },
+  {
+    title: "Spain's Strangest Borders",
+    preview: "/shortVideos/previews/spain-border.mp4",
+    video: "/shortVideos/full/Spain%20Border.mp4",
+  },
 ];
 
 // ==================== TIME FORMAT ====================
