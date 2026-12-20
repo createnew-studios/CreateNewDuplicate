@@ -45,7 +45,7 @@ const InstagramIcon = () => (
 );
 
 const iconLink =
-  "inline-flex text-[#F4EFE6] transition duration-200 hover:-translate-y-0.5 hover:scale-110 hover:text-[#000000] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE] motion-reduce:transition-none";
+  "inline-flex text-[#F4EFE6] transition duration-200 hover:-translate-y-0.5 hover:scale-110 hover:text-[#FFD3AE] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE] motion-reduce:transition-none";
 
 const reveal =
   "transition duration-500 ease-out motion-reduce:transition-none " +

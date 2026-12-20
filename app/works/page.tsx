@@ -6,7 +6,7 @@ import Footer from "@/components/footer";
 
 export default function WorksPage() {
   return (
-    <main className="min-h-screen bg-[#171717] pt-28 text-white md:pt-32">
+    <main className="min-h-screen bg-[#071E23] pt-28 text-white md:pt-32">
       <div className="mx-auto max-w-[1800px] px-5 pb-20 md:px-10 lg:px-12">
 
         {/* Page Heading */}
