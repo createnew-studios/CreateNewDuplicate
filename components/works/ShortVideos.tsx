@@ -26,62 +26,62 @@ type ShortVideo = {
 };
 
 // Each gallery preview stays separate from the full player source.
-// Until the original uploads are ready, the full player uses the same preview clip.
+// The full player loads the original 1080p video, including its audio.
 const shortVideos: ShortVideo[] = [
   {
     title: "Do France and the Netherlands Share a Border?",
     preview: "/shortVideos/previews/france-netherlands-border.mp4",
-    video: "/shortVideos/previews/france-netherlands-border.mp4",
+    video: "/shortVideos/full/Border%20France%20NL.mp4",
   },
   {
     title: "Which Country Is Closest to Space?",
     preview: "/shortVideos/previews/country-closest-to-space.mp4",
-    video: "/shortVideos/previews/country-closest-to-space.mp4",
+    video: "/shortVideos/full/Country%20Closest%20to%20Space.mp4",
   },
   {
     title: "Why There's No Road Through the Darién Gap",
     preview: "/shortVideos/previews/darien-gap.mp4",
-    video: "/shortVideos/previews/darien-gap.mp4",
+    video: "/shortVideos/full/Darein%20Gap.mp4",
   },
   {
     title: "The Different Americas Explained",
     preview: "/shortVideos/previews/america.mp4",
-    video: "/shortVideos/previews/america.mp4",
+    video: "/shortVideos/full/difference%20between%20America.mp4",
   },
   {
     title: "Netherlands vs. Holland",
     preview: "/shortVideos/previews/netherlands-holland.mp4",
-    video: "/shortVideos/previews/netherlands-holland.mp4",
+    video: "/shortVideos/full/Netheralnd%20and%20holland.mp4",
   },
   {
     title: "The Geography of Rio de Janeiro",
     preview: "/shortVideos/previews/rio-de-janeiro.mp4",
-    video: "/shortVideos/previews/rio-de-janeiro.mp4",
+    video: "/shortVideos/full/Re%20di%20jinareiro%20main.mp4",
   },
   {
     title: "60 Seconds of Surprising Geography Facts",
     preview: "/shortVideos/previews/surprising-geography-facts.mp4",
-    video: "/shortVideos/previews/surprising-geography-facts.mp4",
+    video: "/shortVideos/full/Surprising%20Geography%20Facts%201.mp4",
   },
   {
     title: "The Tiny Rock With a Huge Ocean Claim",
     preview: "/shortVideos/previews/tiny-rock.mp4",
-    video: "/shortVideos/previews/tiny-rock.mp4",
+    video: "/shortVideos/full/tiny%20rock%20Hasnain.mp4",
   },
   {
     title: "Which Countries Gave Us Famous Brands?",
     preview: "/shortVideos/previews/what-country-gave.mp4",
-    video: "/shortVideos/previews/what-country-gave.mp4",
+    video: "/shortVideos/full/Top%20Quest%20What%20country%20gave.mp4",
   },
   {
     title: "Why Are There Two Congos?",
     preview: "/shortVideos/previews/two-congos.mp4",
-    video: "/shortVideos/previews/two-congos.mp4",
+    video: "/shortVideos/full/Two%20Congo.mp4",
   },
   {
     title: "Could the United Kingdom Break Up?",
     preview: "/shortVideos/previews/uk-break-up.mp4",
-    video: "/shortVideos/previews/uk-break-up.mp4",
+    video: "/shortVideos/full/UK%20break%20up.mp4",
   },
   { title: "Short 12" },
 ];
