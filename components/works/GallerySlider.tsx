@@ -88,7 +88,11 @@ export default function GallerySlider({
     <section className="border-t border-white/10 py-7 md:py-9">
 
       {/* Section Heading */}
-      <div className="mb-6 flex items-center justify-between gap-4">
+      <div
+        data-reveal={vertical ? undefined : "up"}
+        data-reveal-on-load={vertical ? undefined : true}
+        className="mb-6 flex items-center justify-between gap-4"
+      >
         <div>
           <h2 className="text-xl font-semibold tracking-tight md:text-3xl">
             {title}
@@ -128,6 +132,9 @@ export default function GallerySlider({
       {/* Carousel Track */}
       <div
         ref={trackRef}
+        data-reveal={vertical ? undefined : "up"}
+        data-reveal-on-load={vertical ? undefined : true}
+        data-reveal-delay={vertical ? undefined : "1"}
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, index) => {
