@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 const VIDEO_ID = "wYlIIqKtxz8";
 const VISIBILITY_THRESHOLD = 0.6;
 const POSITION_KEY = `create-new:showreel-position:${VIDEO_ID}`;
+const AUDIO_KEY = `create-new:showreel-audio:${VIDEO_ID}`;
 
 type Player = {
   playVideo(): void;
@@ -12,6 +13,8 @@ type Player = {
   mute(): void;
   unMute(): void;
   isMuted(): boolean;
+  setVolume(volume: number): void;
+  getVolume(): number;
   getCurrentTime(): number;
   destroy(): void;
 };
@@ -93,12 +96,27 @@ export default function HeroShowreel() {
     const host = hostRef.current;
     if (!host) return;
 
+    // Start the very first playback unmuted at 100%. If the viewer has
+    // already chosen a volume or mute setting, carry it across Works navigation.
+    let soundWanted = true;
+    let preferredVolume = 100;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(AUDIO_KEY) ?? "null");
+      if (saved && typeof saved.soundWanted === "boolean" &&
+          Number.isInteger(saved.volume) && saved.volume >= 0 && saved.volume <= 100) {
+        soundWanted = saved.soundWanted;
+        preferredVolume = saved.volume;
+      }
+    } catch {
+      // Storage is optional.
+    }
+
     // The API owns this iframe, not React. A single player is kept alive
     // as the hero moves in and out of view, preserving the playback position.
     const frame = document.createElement("iframe");
     const params = new URLSearchParams({
       autoplay: "0",
-      mute: "1",
+      mute: soundWanted ? "0" : "1",
       loop: "1",
       playlist: VIDEO_ID,
       controls: "1",
@@ -130,10 +148,6 @@ export default function HeroShowreel() {
     let pageLeaving = false;
     let active = false;
     let hasPlayed = false;
-    let interacted = false;
-    let audioChosen = false;
-    let soundWanted = false;
-    let triedMutedFallback = false;
     let waitingForGesture = false;
 
     const isVisible = () => {
@@ -145,10 +159,19 @@ export default function HeroShowreel() {
 
     const pause = () => {
       if (!ready || !player) return;
-      if (active && (audioChosen || !player.isMuted())) {
-        // Respect a mute or unmute made with the native YouTube controls.
-        audioChosen = true;
+      if (active) {
+        // Read the native controls before silently pausing offscreen.
+        // Never overwrite the viewer's mute/volume choice on resume.
         soundWanted = !player.isMuted();
+        const volume = player.getVolume();
+        if (Number.isFinite(volume) && volume >= 0 && volume <= 100) {
+          preferredVolume = Math.round(volume);
+        }
+        try {
+          sessionStorage.setItem(AUDIO_KEY, JSON.stringify({ soundWanted, volume: preferredVolume }));
+        } catch {
+          // Storage is optional.
+        }
       }
       if (hasPlayed) {
         try {
@@ -176,12 +199,7 @@ export default function HeroShowreel() {
       }
 
       active = true;
-      triedMutedFallback = false;
       waitingForGesture = false;
-      if (interacted && !audioChosen) {
-        audioChosen = true;
-        soundWanted = true;
-      }
       if (soundWanted) player.unMute();
       else player.mute();
       player.playVideo();
@@ -199,14 +217,7 @@ export default function HeroShowreel() {
     observer.observe(frame);
 
     const onGesture = (event: Event) => {
-      if (!event.isTrusted) return;
-      interacted = true;
-      if (!ready || !player || !active || !isVisible()) return;
-      if (!audioChosen) {
-        audioChosen = true;
-        soundWanted = true;
-        player.unMute();
-      }
+      if (!event.isTrusted || !ready || !player || !active || !isVisible()) return;
       if (waitingForGesture) {
         waitingForGesture = false;
         player.playVideo();
@@ -241,6 +252,7 @@ export default function HeroShowreel() {
               if (disposed) return;
               player = event.target;
               ready = true;
+              player.setVolume(preferredVolume);
               player.mute();
               // Never start until the observer reports actual visibility.
               if (isVisible()) syncPlayback();
@@ -257,15 +269,8 @@ export default function HeroShowreel() {
             onAutoplayBlocked: () => {
               if (disposed || !player || !active || !isVisible()) return;
               waitingForGesture = true;
-              // Browsers can reject audible autoplay even after interaction.
-              // Try muted playback once; native controls remain available.
-              if (!triedMutedFallback) {
-                triedMutedFallback = true;
-                audioChosen = false;
-                soundWanted = false;
-                player.mute();
-                player.playVideo();
-              }
+              // Do not start a silent fallback. Leave the video paused until
+              // the viewer interacts or presses YouTube's native Play button.
             },
           },
         });
