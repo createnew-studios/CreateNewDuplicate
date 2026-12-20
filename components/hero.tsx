@@ -432,8 +432,8 @@ export default function KaciSmithHero({ id }: HeroProps) {
                   fontSize: "clamp(2rem, 8vw, 10rem)",
                 }}
               >
-                {/* LETTER CLIPPING CONTAINER */}
-                <span className="relative inline-flex overflow-hidden">
+                {/* Keep the vertical reveal mask, with side room for tightly tracked glyphs. */}
+                <span className="relative inline-flex overflow-hidden px-[0.1em]">
                   {TITLE.split("").map((letter, index) => (
                     <span
                       key={index}
