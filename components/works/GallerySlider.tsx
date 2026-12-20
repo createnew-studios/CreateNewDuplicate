@@ -172,6 +172,7 @@ export default function GallerySlider({
                 <video
                   src={vertical ? item.video : `${item.video}#t=0.1`}
                   poster={vertical ? item.poster : undefined}
+                  data-short-preview={vertical ? "" : undefined}
                   autoPlay={vertical}
                   loop={vertical}
                   muted
