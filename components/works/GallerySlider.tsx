@@ -18,6 +18,7 @@ export type GalleryItem = {
   video?: string;
   preview?: string;
   url?: string;
+  placeholder?: boolean;
 };
 
 type GallerySliderProps = {
@@ -176,7 +177,7 @@ export default function GallerySlider({
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, index) => {
-          const isPlaceholder = vertical && !item.video && !item.url;
+          const isPlaceholder = item.placeholder === true || (vertical && !item.video && !item.url);
           const isVideo = Boolean(item.video || item.url) || isPlaceholder;
           const previewSource = vertical ? item.preview || item.video : item.video;
 
@@ -187,7 +188,7 @@ export default function GallerySlider({
               onClick={() => onSelect(index)}
               disabled={isPlaceholder}
               aria-label={isPlaceholder ? `${item.title} (video coming soon)` : `${isVideo ? "Play" : "View"} ${item.title}`}
-              className={`group relative shrink-0 snap-start overflow-hidden rounded-2xl bg-[#252525] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+              className={`group relative shrink-0 snap-start overflow-hidden rounded-2xl ${item.placeholder ? "bg-black" : "bg-[#252525]"} text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
                 vertical
                   ? "aspect-[9/16] w-[44%] sm:w-[30%] lg:w-[calc((100%_-_60px)/4)] xl:w-[calc((100%_-_80px)/5)]"
                   : "aspect-video w-[85%] sm:w-[48%] lg:w-[calc((100%_-_40px)/3)]"

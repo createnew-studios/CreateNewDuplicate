@@ -16,6 +16,7 @@ type LongVideo = {
   title: string;
   poster: string;
   url: string;
+  placeholder?: boolean;
 };
 
 type LongVideosProps = {
@@ -29,14 +30,20 @@ type LongVideosProps = {
 // Add or remove your YouTube videos here
 const longVideos: LongVideo[] = [
   {
-    title: "Map animation workflow",
-    poster: "/mapImages/1.jpg",
-    url: "https://youtu.be/_89YYh8vEWQ",
+    title: "La frontière la plus dangereuse d’Europe se trouve en Afrique",
+    poster: "/longVideos/gabriel-border.jpg",
+    url: "https://youtu.be/BcffUpDw7_Q",
   },
   {
-    title: "Cinematic documentary animation",
-    poster: "/mapImages/13.jpg",
-    url: "https://youtu.be/zZdhnt3rEK0",
+    title: "35 Years Left: The Truth About the U.S. Water Shortage",
+    poster: "/longVideos/glore-water-shortage.jpg",
+    url: "https://youtu.be/VbqgUB5hdr8",
+  },
+  {
+    title: "Coming Soon",
+    poster: "",
+    url: "",
+    placeholder: true,
   },
 ];
 
@@ -137,18 +144,17 @@ export default function LongVideos({
       ? videos[activeIndex]
       : null;
 
-  const navigate = (direction: number) => {
-    setActiveIndex((current) => {
-      if (current === null) return null;
+  const findPlayable = (index: number, direction: number) => {
+    for (let i = index + direction; i >= 0 && i < videos.length; i += direction) {
+      if (!videos[i].placeholder && videos[i].url) return i;
+    }
+    return null;
+  };
 
-      return Math.max(
-        0,
-        Math.min(
-          videos.length - 1,
-          current + direction
-        )
-      );
-    });
+  const navigate = (direction: number) => {
+    setActiveIndex((current) =>
+      current === null ? null : findPlayable(current, direction) ?? current
+    );
   };
 
   return (
@@ -158,7 +164,9 @@ export default function LongVideos({
         title={title}
         description={description}
         items={videos}
-        onSelect={setActiveIndex}
+        onSelect={(index) => {
+          if (!videos[index].placeholder && videos[index].url) setActiveIndex(index);
+        }}
       />
 
       {/* Long Video Modal */}
@@ -168,8 +176,8 @@ export default function LongVideos({
           onClose={() => setActiveIndex(null)}
           onPrevious={() => navigate(-1)}
           onNext={() => navigate(1)}
-          hasPrevious={activeIndex > 0}
-          hasNext={activeIndex < videos.length - 1}
+          hasPrevious={findPlayable(activeIndex, -1) !== null}
+          hasNext={findPlayable(activeIndex, 1) !== null}
         >
           <YouTubePlayer
             key={activeIndex}
