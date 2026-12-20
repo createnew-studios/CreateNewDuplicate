@@ -168,10 +168,12 @@ function ArrowButton({
       aria-label={isPrev ? "Show previous videos" : "Show next videos"}
       className={`pointer-events-auto absolute top-1/2 z-10 flex h-14 w-14 -translate-y-1/2 items-center justify-center
                   rounded-full border border-[#A9C0BB]/30 bg-[#10343A]/90 text-[#F4EFE6] backdrop-blur-md
-                  hover:border-[#FFD3AE] hover:bg-[#FFD3AE] hover:text-[#071E23]
+                  transition-all duration-300 ease-out
+                  hover:scale-105 hover:border-[#FFD3AE] hover:bg-[#FFD3AE] hover:text-[#071E23]
+                  active:scale-95
                   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD3AE]
                   ${isPrev ? "left-3" : "right-3"}
-                  ${visible ? "opacity-100" : "pointer-events-none invisible opacity-0"}`}
+                  ${visible ? "opacity-100" : "pointer-events-none invisible scale-90 opacity-0"}`}
     >
       <svg
         viewBox="0 0 24 24"
@@ -227,7 +229,9 @@ export default function VideoShowcase({
         <div className="relative">
           <div className="snap-x snap-mandatory overflow-x-auto md:snap-none md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div
-              className="flex gap-5 md:[transform:translateX(var(--x))]"
+              className="flex gap-5 transition-transform duration-[1050ms] ease-[cubic-bezier(0.45,0,0.2,1)]
+                         will-change-transform motion-reduce:transition-none
+                         md:[transform:translate3d(var(--x),0,0)]"
               style={{ "--x": translate } as React.CSSProperties}
             >
               {VIDEOS.map((video, i) => (
