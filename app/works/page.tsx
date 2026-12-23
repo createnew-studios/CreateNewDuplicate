@@ -2,6 +2,7 @@
 import ShortVideos from "@/components/works/ShortVideos";
 import LongVideos from "@/components/works/LongVideos";
 import DocumentaryMapVideos from "@/components/works/DocumentaryMapVideos";
+import RealEstateVideos from "@/components/works/RealEstateVideos";
 import Footer from "@/components/footer";
 import GeographyThumbnails from "@/components/works/GeographyThumbnails";
 
@@ -38,9 +39,10 @@ export default function WorksPage() {
           description="Cinematic motion and creative editing."
           videos={[
             {
-              title: "Real estate animation",
-              poster: "/mapImages/10.jpg",
-              url: "https://www.youtube.com/watch?v=etUM_GKxEEU",
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
             },
             {
               title: "Coming soon",
@@ -58,30 +60,7 @@ export default function WorksPage() {
         />
 
         {/* Real Estate */}
-        <LongVideos
-          title="Real Estate"
-          description="Property and location animations."
-          videos={[
-            {
-              title: "Coming soon",
-              poster: "",
-              url: "",
-              placeholder: true,
-            },
-            {
-              title: "Coming soon",
-              poster: "",
-              url: "",
-              placeholder: true,
-            },
-            {
-              title: "Coming soon",
-              poster: "",
-              url: "",
-              placeholder: true,
-            },
-          ]}
-        />
+        <RealEstateVideos />
 
         {/* Geography Thumbnails */}
         <GeographyThumbnails />
