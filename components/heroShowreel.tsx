@@ -96,8 +96,8 @@ export default function HeroShowreel() {
     const host = hostRef.current;
     if (!host) return;
 
-    // Start the very first playback unmuted at 100%. If the viewer has
-    // already chosen a volume or mute setting, carry it across Works navigation.
+    // Prefer sound at 100% on the first visit, but fall back to muted autoplay
+    // if the browser blocks sound. Preserve native mute/volume choices across navigation.
     let soundWanted = true;
     let preferredVolume = 100;
     try {
@@ -149,6 +149,7 @@ export default function HeroShowreel() {
     let active = false;
     let hasPlayed = false;
     let waitingForGesture = false;
+    let triedMutedFallback = false;
 
     const isVisible = () => {
       const fullscreen = document.fullscreenElement;
@@ -200,6 +201,7 @@ export default function HeroShowreel() {
 
       active = true;
       waitingForGesture = false;
+      triedMutedFallback = !soundWanted;
       if (soundWanted) player.unMute();
       else player.mute();
       player.playVideo();
@@ -268,9 +270,19 @@ export default function HeroShowreel() {
             },
             onAutoplayBlocked: () => {
               if (disposed || !player || !active || !isVisible()) return;
+              // First-time visitors may not have granted audible autoplay.
+              // Retry once muted instead of leaving the showreel on its poster.
+              // The user can unmute normally with the existing YouTube controls.
+              if (!triedMutedFallback) {
+                triedMutedFallback = true;
+                player.mute();
+                player.playVideo();
+                return;
+              }
+
+              // If the browser also disallows muted autoplay, retain native
+              // Play and retry on the next genuine user gesture.
               waitingForGesture = true;
-              // Do not start a silent fallback. Leave the video paused until
-              // the viewer interacts or presses YouTube's native Play button.
             },
           },
         });
