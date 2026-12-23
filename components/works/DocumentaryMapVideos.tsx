@@ -10,6 +10,11 @@ const documentaryVideos = [
     url: "https://youtu.be/EH3pwqKMIvI"
   },
   {
+    title: "Cinematic Iran Map Animation",
+    poster: "/documentaryMapVideos/cinematic-iran-map.jpg",
+    url: "https://youtu.be/JoPHcxGGSeI"
+  },
+  {
     title: "Animated Routes & Global Connections",
     poster: "/documentaryMapVideos/global-connections.jpg",
     url: "https://youtu.be/XlUkkz6Kdns"
@@ -34,12 +39,7 @@ const documentaryVideos = [
     poster: "/documentaryMapVideos/vox-style-geography.jpg",
     url: "https://youtu.be/6Y62man9mhA"
   },
-  // Additional cinematic sample, followed by standalone and silent clips.
-  {
-    title: "Cinematic Iran Map Animation",
-    poster: "/documentaryMapVideos/cinematic-iran-map.jpg",
-    url: "https://youtu.be/JoPHcxGGSeI"
-  },
+  // Standalone and silent clips appear after the featured samples.
   {
     title: "Middle East & North Africa Map Animation",
     poster: "/documentaryMapVideos/middle-east-north-africa.jpg",
