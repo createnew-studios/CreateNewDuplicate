@@ -8,7 +8,7 @@ import MediaModal from "./MediaModal";
 // ==================== THUMBNAIL DATA ====================
 // Keep matching WebP filenames in public/geographyThumbnails/preview and /full.
 // Preview files are lightweight 640 × 360 copies; full files retain original quality.
-// Array order determines the visible “Geography Thumbnail 1, 2, ...” labels.
+// Array order determines browsing order; descriptive titles are used for accessibility.
 const thumbnails = [
   { slug: "geography-thumbnail-01", title: "Aral Sea" },
   { slug: "geography-thumbnail-02", title: "China’s Big Gamble" },
@@ -35,7 +35,6 @@ const thumbnails = [
 const assetRoot = "/geographyThumbnails";
 const speed = 42; // CSS pixels per second; higher = faster right-to-left movement.
 const manualPauseMs = 1200; // Resume after manual browsing settles.
-const thumbnailLabel = (index: number) => `Geography Thumbnail ${index + 1}`;
 
 // Rebase into the middle copy to keep the loop seamless.
 const wrap = (position: number, width: number) =>
@@ -242,7 +241,7 @@ export default function GeographyThumbnails() {
                   type="button"
                   tabIndex={copy === 1 ? 0 : -1}
                   onClick={() => setActiveIndex(index)}
-                  aria-label={`View ${thumbnailLabel(index)}: ${item.title} in full quality`}
+                  aria-label={`View ${item.title} in full quality`}
                   className="group relative aspect-video w-[min(80vw,360px)] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#252525] text-left focus-visible:outline-2 focus-visible:outline-white sm:w-[min(44vw,420px)] lg:w-[min(30vw,500px)]"
                 >
                   {/* Lightweight thumbnail image */}
@@ -255,11 +254,8 @@ export default function GeographyThumbnails() {
                     sizes="(max-width: 640px) 80vw, (max-width: 1024px) 44vw, 30vw"
                     className="pointer-events-none object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                   />
-                  {/* Dark gradient and numbered card title, matching the video galleries. */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/10" />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 md:p-5">
-                    <h3 className="text-sm font-semibold leading-snug text-white md:text-lg">{thumbnailLabel(index)}</h3>
-                  </div>
+                  {/* Subtle bottom shading; the artwork remains free of extra labels. */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
                   {/* Expand icon on hover or keyboard focus */}
                   <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/35 p-3 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100 group-focus-visible:opacity-100">
                     <Maximize size={18} />
@@ -273,14 +269,14 @@ export default function GeographyThumbnails() {
       {/* Full-resolution modal — only requested image is loaded. */}
       {active && activeIndex !== null && (
         <MediaModal
-          title={thumbnailLabel(activeIndex)}
+          title={active.title}
           onClose={() => setActiveIndex(null)}
           onPrevious={() => setActiveIndex((i) => i === null ? null : (i + thumbnails.length - 1) % thumbnails.length)}
           onNext={() => setActiveIndex((i) => i === null ? null : (i + 1) % thumbnails.length)}
           hasPrevious
           hasNext
         >
-          {/* Keep the title below the image so the artwork remains unobstructed. */}
+          {/* Keep the artwork unobstructed in the full-resolution preview. */}
           <div className="flex w-full flex-col bg-[#111111]">
             <div className="relative aspect-video w-full bg-black">
               <Image
@@ -294,10 +290,9 @@ export default function GeographyThumbnails() {
                 className="object-contain"
               />
             </div>
-            {/* Preview caption and image counter */}
-            <div className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3 md:px-5 md:py-4">
-              <h3 className="text-sm font-semibold md:text-lg">{thumbnailLabel(activeIndex)}</h3>
-              <span className="shrink-0 text-xs text-white/60">{activeIndex + 1} / {thumbnails.length}</span>
+            {/* Minimal image counter, outside the artwork. */}
+            <div className="flex justify-center border-t border-white/10 px-4 py-2.5">
+              <span className="text-xs text-white/60">{activeIndex + 1} / {thumbnails.length}</span>
             </div>
           </div>
         </MediaModal>
