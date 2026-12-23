@@ -3,6 +3,7 @@ import ShortVideos from "@/components/works/ShortVideos";
 import LongVideos from "@/components/works/LongVideos";
 import DocumentaryMapVideos from "@/components/works/DocumentaryMapVideos";
 import Footer from "@/components/footer";
+import GeographyThumbnails from "@/components/works/GeographyThumbnails";
 
 export default function WorksPage() {
   return (
@@ -81,6 +82,9 @@ export default function WorksPage() {
             },
           ]}
         />
+
+        {/* Geography Thumbnails */}
+        <GeographyThumbnails />
 
       </div>
 
