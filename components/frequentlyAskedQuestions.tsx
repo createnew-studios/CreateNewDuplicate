@@ -9,8 +9,8 @@ type Question = { question: string; answer: string };
 type Category = "creators" | "realEstate";
 
 const categories: { id: Category; label: string }[] = [
-  { id: "creators", label: "Content Creators" },
-  { id: "realEstate", label: "Real Estate" },
+  { id: "creators", label: "For Content Creators" },
+  { id: "realEstate", label: "For Real Estate" },
 ];
 
 const questions: Record<Category, Question[]> = {
@@ -136,8 +136,8 @@ export default function FrequentlyAskedQuestions() {
       aria-labelledby="faq-heading"
     >
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[.9fr_1.1fr]">
-        {/* Heading and category selector */}
-        <div data-reveal="up">
+        {/* Heading */}
+        <div data-reveal="up" data-reveal-on-load>
           <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#FFD3AE]">FAQs</p>
           <h2 id="faq-heading" className="text-4xl font-semibold tracking-tight md:text-6xl">
             Frequently asked questions<span className="text-[#FFD3AE]">.</span>
@@ -145,12 +145,18 @@ export default function FrequentlyAskedQuestions() {
           <p className="mt-6 text-[#A9C0BB]">
             Clear answers on our services and how we collaborate.
           </p>
+        </div>
 
-          {/* Two responsive options in the existing studio palette. */}
+        {/* FAQ column: category selection is directly above the questions. */}
+        <div className="min-w-0">
+          {/* Category selector sits above the accordion and uses the site’s entrance animation. */}
           <div
+            data-reveal="up"
+            data-reveal-on-load
+            data-reveal-delay="1"
             role="group"
             aria-label="FAQ category"
-            className="mt-8 inline-flex max-w-full flex-wrap gap-1 rounded-2xl border border-[#A9C0BB]/20 bg-white/[0.03] p-1"
+            className="mb-6 grid w-full grid-cols-2 gap-1 sm:inline-flex sm:w-auto sm:flex-wrap rounded-2xl border border-[#A9C0BB]/20 bg-white/[0.03] p-1"
           >
             {categories.map(({ id, label }) => (
               <button
@@ -159,7 +165,7 @@ export default function FrequentlyAskedQuestions() {
                 aria-pressed={category === id}
                 aria-controls="faq-questions"
                 onClick={() => selectCategory(id)}
-                className={`rounded-xl px-4 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD3AE] sm:px-5 ${
+                className={`rounded-xl px-3 py-3 text-center text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD3AE] sm:px-5 ${
                   category === id
                     ? "bg-[#FFD3AE] text-[#071E23]"
                     : "text-[#A9C0BB] hover:bg-white/5 hover:text-[#F4EFE6]"
@@ -169,41 +175,41 @@ export default function FrequentlyAskedQuestions() {
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Only the selected category's questions are rendered. */}
-        <div
-          id="faq-questions"
-          key={category}
-          className="divide-y divide-[#A9C0BB]/20 border-t border-[#A9C0BB]/20"
-        >
-          {questions[category].map(({ question, answer }, i) => {
-            const answerId = `faq-answer-${category}-${i}`;
-            const expanded = open === i;
+          {/* Only the selected category's questions are rendered. */}
+          <div
+            id="faq-questions"
+            key={category}
+            className="divide-y divide-[#A9C0BB]/20 border-t border-[#A9C0BB]/20"
+          >
+            {questions[category].map(({ question, answer }, i) => {
+              const answerId = `faq-answer-${category}-${i}`;
+              const expanded = open === i;
 
-            return (
-              <div key={question} data-reveal="up" data-reveal-delay={i % 3}>
-                <h3>
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-medium hover:text-[#FFD3AE]"
-                    aria-expanded={expanded}
-                    aria-controls={answerId}
-                    onClick={() => setOpen(expanded ? null : i)}
-                  >
-                    {question}
-                    <Plus
-                      aria-hidden="true"
-                      className={`shrink-0 text-[#FFD3AE] transition-transform ${expanded ? "rotate-45" : ""}`}
-                    />
-                  </button>
-                </h3>
-                <div id={answerId} hidden={!expanded} className="pb-6 leading-relaxed text-[#A9C0BB]">
-                  {answer}
+              return (
+                <div key={question} data-reveal="up" data-reveal-on-load data-reveal-delay={i % 3}>
+                  <h3>
+                    <button
+                      type="button"
+                      className="flex w-full items-center justify-between gap-4 py-6 text-left text-lg font-medium hover:text-[#FFD3AE]"
+                      aria-expanded={expanded}
+                      aria-controls={answerId}
+                      onClick={() => setOpen(expanded ? null : i)}
+                    >
+                      {question}
+                      <Plus
+                        aria-hidden="true"
+                        className={`shrink-0 text-[#FFD3AE] transition-transform ${expanded ? "rotate-45" : ""}`}
+                      />
+                    </button>
+                  </h3>
+                  <div id={answerId} hidden={!expanded} className="pb-6 leading-relaxed text-[#A9C0BB]">
+                    {answer}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
