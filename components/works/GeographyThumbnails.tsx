@@ -29,6 +29,16 @@ const thumbnails = [
   { slug: "geography-thumbnail-17", title: "Japan" },
   { slug: "geography-thumbnail-18", title: "Five Regions of Asia" },
   { slug: "geography-thumbnail-19", title: "Uruguay" },
+  { slug: "geography-thumbnail-20", title: "Gaza Strip" },
+  { slug: "geography-thumbnail-21", title: "28 Geography Facts" },
+  { slug: "geography-thumbnail-22", title: "Tennessee" },
+  { slug: "geography-thumbnail-23", title: "Transnistria" },
+  { slug: "geography-thumbnail-24", title: "Canada" },
+  { slug: "geography-thumbnail-25", title: "15 Geography Facts" },
+  { slug: "geography-thumbnail-26", title: "Alaska" },
+  { slug: "geography-thumbnail-27", title: "Michigan" },
+  { slug: "geography-thumbnail-28", title: "Transylvania" },
+  { slug: "geography-thumbnail-29", title: "Virginia" },
 ];
 
 // ==================== CAROUSEL SETTINGS ====================
