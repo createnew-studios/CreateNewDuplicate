@@ -41,6 +41,44 @@ export default function WorksPage() {
               poster: "/mapImages/10.jpg",
               url: "https://www.youtube.com/watch?v=etUM_GKxEEU",
             },
+            {
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
+            },
+            {
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
+            },
+          ]}
+        />
+
+        {/* Real Estate */}
+        <LongVideos
+          title="Real Estate"
+          description="Property and location animations."
+          videos={[
+            {
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
+            },
+            {
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
+            },
+            {
+              title: "Coming soon",
+              poster: "",
+              url: "",
+              placeholder: true,
+            },
           ]}
         />
 

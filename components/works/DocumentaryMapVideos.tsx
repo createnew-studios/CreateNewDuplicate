@@ -36,7 +36,7 @@ const documentaryVideos = [
 export default function DocumentaryMapVideos() {
   return (
     <LongVideos
-      title="Documentary Map Reel"
+      title="Documentary Map Animation"
       description="Custom cartography, geographic visuals and map styles."
       videos={documentaryVideos}
     />
