@@ -33,7 +33,7 @@ const thumbnails = [
 
 // ==================== CAROUSEL SETTINGS ====================
 const assetRoot = "/geographyThumbnails";
-const speed = 42; // CSS pixels per second; higher = faster right-to-left movement.
+const speed = 48; // CSS pixels per second; higher = faster right-to-left movement.
 const manualPauseMs = 1200; // Resume after manual browsing settles.
 
 // Rebase into the middle copy to keep the loop seamless.
@@ -48,6 +48,8 @@ export default function GeographyThumbnails() {
   // Track references and interaction state; the active image also pauses autoplay.
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const settleAutoRef = useRef<() => void>(() => {});
   const groupRef = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: number; x: number; start: number; moved: boolean; mouse: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -60,21 +62,49 @@ export default function GeographyThumbnails() {
   useEffect(() => {
     const track = trackRef.current;
     const group = groupRef.current;
+    const strip = stripRef.current;
     const section = sectionRef.current;
-    if (!track || !group || !section) return;
+    if (!track || !group || !strip || !section) return;
 
     let width = group.getBoundingClientRect().width;
+    let viewportWidth = track.clientWidth;
+    let origin = 0;
+    let offset = 0;
+    let moving = false;
     track.scrollLeft = Math.round(width);
+
+    // Native scrolling is reserved for manual interaction. During autoplay,
+    // translate the strip by fractional pixels for smooth compositor motion.
+    const paint = () => {
+      strip.style.transform = `translate3d(${-offset}px, 0, 0)`;
+    };
+
+    // Transfer the current visual position back to the native scroll track
+    // when pausing, so drag, swipe, arrows and focus begin at the same spot.
+    const settleAuto = () => {
+      if (!moving) return;
+      const position = track.scrollLeft + offset;
+      strip.style.transform = "";
+      strip.style.willChange = "";
+      offset = 0;
+      moving = false;
+      track.scrollLeft = Math.round(width > 0 ? wrap(position, width) : position);
+    };
+    settleAutoRef.current = settleAuto;
     // Preserve the relative scroll position when card widths change.
     const resize = new ResizeObserver(() => {
+      viewportWidth = track.clientWidth;
       const nextWidth = group.getBoundingClientRect().width;
       if (nextWidth && width && nextWidth !== width) {
-        const fraction = ((track.scrollLeft % width) + width) % width / width;
+        const position = track.scrollLeft + offset;
+        const fraction = ((position % width) + width) % width / width;
+        settleAuto();
         track.scrollLeft = Math.round(nextWidth * (1 + fraction));
       }
       width = nextWidth;
     });
     resize.observe(group);
+    resize.observe(track);
 
     // Avoid animating when the gallery is outside the viewport.
     let visible = true;
@@ -87,7 +117,6 @@ export default function GeographyThumbnails() {
     const hover = window.matchMedia("(hover: hover)");
     let frame = 0;
     let last = 0;
-    let remainder = 0;
 
     const tick = (now: number) => {
       const dt = last ? Math.min(now - last, 50) : 0;
@@ -102,17 +131,30 @@ export default function GeographyThumbnails() {
         gesture.current !== null || now < manualUntil.current ||
         document.querySelector("[data-work-media-modal]") !== null;
 
-      if (!isPaused && width > track.clientWidth) {
-        remainder += dt * speed / 1000;
-        const pixels = Math.floor(remainder);
-        if (pixels) {
-          remainder -= pixels;
-          // Increasing scrollLeft moves the cards visually from right to left.
-          const next = track.scrollLeft + pixels;
-          track.scrollLeft = Math.round(wrap(next, width));
+      if (!isPaused && width > viewportWidth) {
+        if (!moving) {
+          // Normalize once at the beginning of an automatic run.
+          track.scrollLeft = Math.round(wrap(track.scrollLeft, width));
+          origin = track.scrollLeft;
+          strip.style.willChange = "transform";
+          moving = true;
         }
+
+        // Retain fractional motion every frame rather than rounding to whole
+        // scroll pixels, which causes a stop-start appearance at low speeds.
+        offset += dt * speed / 1000;
+        const position = origin + offset;
+        if (position >= 2 * width) {
+          // The identical neighboring group makes the rebase visually seamless.
+          // Keep the subpixel remainder instead of losing it at the loop seam.
+          const next = wrap(position, width);
+          track.scrollLeft = Math.floor(next);
+          origin = track.scrollLeft;
+          offset = next - origin;
+        }
+        paint();
       } else {
-        remainder = 0;
+        settleAuto();
       }
       frame = requestAnimationFrame(tick);
     };
@@ -120,6 +162,8 @@ export default function GeographyThumbnails() {
 
     return () => {
       cancelAnimationFrame(frame);
+      settleAuto();
+      settleAutoRef.current = () => {};
       resize.disconnect();
       intersection.disconnect();
     };
@@ -131,6 +175,7 @@ export default function GeographyThumbnails() {
     const track = trackRef.current;
     const width = groupRef.current?.getBoundingClientRect().width;
     if (!track || !width) return;
+    settleAutoRef.current();
     manualUntil.current = performance.now() + manualPauseMs;
     track.scrollLeft = Math.round(wrap(track.scrollLeft, width));
     track.scrollBy({
@@ -142,6 +187,7 @@ export default function GeographyThumbnails() {
   // Mouse dragging uses pointer capture; touch swiping remains native.
   const startGesture = (event: PointerEvent<HTMLDivElement>) => {
     if (!event.isPrimary || event.button !== 0) return;
+    settleAutoRef.current();
     suppressClick.current = false;
     gesture.current = {
       id: event.pointerId,
@@ -216,7 +262,13 @@ export default function GeographyThumbnails() {
           onPointerLeave={(event) => {
             if (gesture.current?.mouse && !event.currentTarget.hasPointerCapture(event.pointerId)) finishGesture(event);
           }}
-          onWheel={() => { manualUntil.current = performance.now() + manualPauseMs; }}
+          onWheel={() => {
+            settleAutoRef.current();
+            manualUntil.current = performance.now() + manualPauseMs;
+          }}
+          onFocusCapture={(event) => {
+            if (event.target.matches(":focus-visible")) settleAutoRef.current();
+          }}
           onScroll={() => {
             if (performance.now() < manualUntil.current) manualUntil.current = performance.now() + manualPauseMs;
           }}
@@ -228,42 +280,45 @@ export default function GeographyThumbnails() {
             }
           }}
         >
-          {[0, 1, 2].map((copy) => (
-            <div
-              key={copy}
-              ref={copy === 1 ? groupRef : undefined}
-              className="flex shrink-0 gap-4 pr-4 md:gap-5 md:pr-5"
-              aria-hidden={copy !== 1 ? true : undefined}
-            >
-              {thumbnails.map((item, index) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  tabIndex={copy === 1 ? 0 : -1}
-                  onClick={() => setActiveIndex(index)}
-                  aria-label={`View ${item.title} in full quality`}
-                  className="group relative aspect-video w-[min(80vw,360px)] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#252525] text-left focus-visible:outline-2 focus-visible:outline-white sm:w-[min(44vw,420px)] lg:w-[min(30vw,500px)]"
-                >
-                  {/* Lightweight thumbnail image */}
-                  <Image
-                    src={`${assetRoot}/preview/${item.slug}.webp`}
-                    alt={item.title}
-                    fill
-                    unoptimized
-                    draggable={false}
-                    sizes="(max-width: 640px) 80vw, (max-width: 1024px) 44vw, 30vw"
-                    className="pointer-events-none object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
-                  />
-                  {/* Subtle bottom shading; the artwork remains free of extra labels. */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-                  {/* Expand icon on hover or keyboard focus */}
-                  <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/35 p-3 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100 group-focus-visible:opacity-100">
-                    <Maximize size={18} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          ))}
+          {/* One transformable strip contains three identical groups for the loop. */}
+          <div ref={stripRef} className="flex shrink-0">
+            {[0, 1, 2].map((copy) => (
+              <div
+                key={copy}
+                ref={copy === 1 ? groupRef : undefined}
+                className="flex shrink-0 gap-4 pr-4 md:gap-5 md:pr-5"
+                aria-hidden={copy !== 1 ? true : undefined}
+              >
+                {thumbnails.map((item, index) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    tabIndex={copy === 1 ? 0 : -1}
+                    onClick={() => setActiveIndex(index)}
+                    aria-label={`View ${item.title} in full quality`}
+                    className="group relative aspect-video w-[min(80vw,360px)] shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#252525] text-left focus-visible:outline-2 focus-visible:outline-white sm:w-[min(44vw,420px)] lg:w-[min(30vw,500px)]"
+                  >
+                    {/* Lightweight thumbnail image */}
+                    <Image
+                      src={`${assetRoot}/preview/${item.slug}.webp`}
+                      alt={item.title}
+                      fill
+                      unoptimized
+                      draggable={false}
+                      sizes="(max-width: 640px) 80vw, (max-width: 1024px) 44vw, 30vw"
+                      className="pointer-events-none object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                    {/* Subtle bottom shading; the artwork remains free of extra labels. */}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                    {/* Expand icon on hover or keyboard focus */}
+                    <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/35 p-3 text-white opacity-0 backdrop-blur-md transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Maximize size={18} />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
       {/* Full-resolution modal — only requested image is loaded. */}
