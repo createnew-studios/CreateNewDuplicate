@@ -64,35 +64,55 @@ const questions: Record<Category, Question[]> = {
     },
   ],
 
-  // Real estate FAQs — keep project-specific costs and delivery times flexible.
+  // Real estate FAQs — inspired by common questions from property marketing clients.
   realEstate: [
     {
-      question: "What types of real estate animations do you create?",
-      answer: "We create animated property location maps that showcase the surrounding area, nearby landmarks, connectivity and geographic context.",
+      question: "Can you incorporate my existing drone footage?",
+      answer: "Share your aerial footage and the details you want to highlight. We can review the clips and plan how to integrate map animations, labels and property overlays.",
     },
     {
-      question: "Can you highlight nearby roads, landmarks and amenities?",
-      answer: "Yes. We can highlight relevant roads, transport links, schools, commercial areas and other points of interest using the locations and details you provide.",
+      question: "Can you create a property animation without drone footage?",
+      answer: "Yes. A map-based location animation can present the property, surrounding area and nearby points of interest even without aerial footage.",
     },
     {
-      question: "What information do you need to start?",
-      answer: "Share the property address or map pin, the locations you want to highlight, any available property visuals, brand references and your desired video length.",
+      question: "What information do you need to get started?",
+      answer: "Send the property address or map pin, any available footage or photos, key locations to highlight, branding assets, preferred video format and your deadline.",
     },
     {
-      question: "Can you match our real estate brand?",
-      answer: "Yes. Share your logo, brand colors, fonts and visual references so we can discuss a map style and animation that fit your branding.",
+      question: "Can you match my brokerage branding and listing requirements?",
+      answer: "Yes. Share your logo, colors, fonts and any MLS or listing guidelines. We can tailor the visuals to the supplied specifications for your review before publishing.",
     },
     {
-      question: "Can the animation be used for social media and property listings?",
-      answer: "Tell us where you plan to use the video and the required aspect ratio. We can discuss formats that fit your property listings, website or social media campaign.",
+      question: "How do you determine property boundaries?",
+      answer: "We work from the property maps, parcel outlines or boundary references you provide. Animation overlays are illustrative and should not be treated as a legal property survey.",
     },
     {
-      question: "How long does a real estate animation take?",
-      answer: "The schedule depends on the video's length, complexity, available materials and revision requirements. Share your deadline so we can agree on a realistic timeline.",
+      question: "Can you combine animated maps with drone overlays?",
+      answer: "Share your footage and creative direction so we can plan transitions between maps and aerial views, with location markers, labels and boundary highlights where suitable.",
+    },
+    {
+      question: "Can you highlight nearby amenities and transport links?",
+      answer: "Yes. We can showcase relevant roads, transit connections, schools, commercial areas and other nearby landmarks based on the details you provide.",
+    },
+    {
+      question: "How long will my real estate animation take?",
+      answer: "Timing depends on the animation length, complexity, available footage and revision needs. We will discuss a realistic delivery schedule once we have your brief.",
+    },
+    {
+      question: "Can I request revisions after receiving the animation?",
+      answer: "We can discuss revisions and the scope of any additional changes before starting, so the process is clear for both sides.",
+    },
+    {
+      question: "What formats are available for final delivery?",
+      answer: "Tell us where you intend to publish the video, such as a listing platform, website or social media. We can agree on the appropriate resolution, aspect ratio and delivery format.",
     },
     {
       question: "How much does a real estate animation cost?",
-      answer: "Pricing depends on the animation style, video length and project requirements. Share your brief and we can discuss a custom quote.",
+      answer: "Each project is quoted based on its scope, animation style, duration and the materials provided. Send us your brief for a custom quote.",
+    },
+    {
+      question: "How do payments work?",
+      answer: "Payment terms and available payment methods are confirmed when we agree on the project quote.",
     },
   ],
 };
