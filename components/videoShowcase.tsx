@@ -32,6 +32,15 @@ const VIDEOS: VideoItem[] = [
     youtubeUrl: "https://youtu.be/qnG0L6hT3m0",
     poster: "/realEstateVideos/hawaii-luxury-mansion.jpg",
   },
+  {
+    // Lightweight first-minute loop; full film opens in the shared video modal.
+    id: "atlanta-marathon",
+    title: "Marathon Route Animation",
+    description: "Animated Atlanta marathon course with aerial maps, landmarks and elevation profiles.",
+    videoSrc: "/videoEditingService/atlanta-marathon-preview.mp4",
+    youtubeUrl: "https://youtu.be/7CM8A44kArU",
+    poster: "/videoEditingService/atlanta-marathon-poster.jpg",
+  },
 ];
 
 const PER_PAGE = 3;
