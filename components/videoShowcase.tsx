@@ -12,47 +12,14 @@ type VideoItem = {
   poster?: string;
 };
 
+// Homepage highlights only. Add approved new projects here in display order.
+// Full portfolio remains on the /works page.
 const VIDEOS: VideoItem[] = [
   {
-    id: "adobe",
+    id: "map-animation",
     title: "Map Animation",
     description: "Custom geographic storytelling with cinematic map motion.",
     videoSrc: "/videoEditingService/project1.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
-  },
-  {
-    id: "ozlo",
-    title: "Cinematic Documentary",
-    description: "Documentary-style editing and layered visual effects.",
-    videoSrc: "/videoEditingService/project2.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
-  },
-  {
-    id: "elemis",
-    title: "Real Estate Motion",
-    description: "Aerial visuals, mapping labels and cinematic transitions.",
-    videoSrc: "/videoEditingService/project3.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
-  },
-  {
-    id: "spanx",
-    title: "Geographic Storytelling",
-    description: "Map-driven visuals designed to make complex stories engaging.",
-    videoSrc: "/videoEditingService/project1.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
-  },
-  {
-    id: "mograph",
-    title: "Creative Editing",
-    description: "Motion design experiments from the Create New studio.",
-    videoSrc: "/videoEditingService/project2.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
-  },
-  {
-    id: "studio-reel",
-    title: "Studio Reel",
-    description: "A selection of our studio's recent motion work.",
-    videoSrc: "/videoEditingService/project3.mp4",
     youtubeUrl: "https://youtube.com/@CreateNew",
   },
 ];
@@ -131,11 +98,11 @@ const VideoCard = memo(function VideoCard({
         </span>
       </div>
 
-      <div className="mt-5">
-        <h3 className="text-lg font-medium uppercase tracking-tight text-[#F4EFE6]">
+      <div className="mt-4">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#F4EFE6] md:text-base">
           {video.title}
         </h3>
-        <p className="mt-1 max-w-[34ch] text-lg leading-snug text-[#A9C0BB]">
+        <p className="mt-1 max-w-[38ch] text-sm leading-relaxed text-[#A9C0BB] md:text-base">
           {video.description}
         </p>
       </div>
@@ -220,10 +187,22 @@ export default function VideoShowcase({
       className={`bg-[#071E23] px-5 py-16 text-[#F4EFE6] md:px-5 ${className}`}
     >
       <div className="mx-auto max-w-[1600px]">
-        <header className="mb-8 flex items-end justify-between">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <h2 className="text-5xl font-medium uppercase leading-none tracking-tighter text-[#F4EFE6] md:text-6xl">
             Selected Works
           </h2>
+
+          {/* Open the complete Works page, using the same destination as the navigation. */}
+          <a
+            href="/works"
+            onClick={() => window.dispatchEvent(new Event("create-new:leave-showreel"))}
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-[#FFD3AE]/45 px-4 py-3 text-sm font-medium text-[#FFD3AE] transition-colors duration-300 hover:border-[#FFD3AE] hover:bg-[#FFD3AE] hover:text-[#071E23] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE] md:px-5 md:text-base"
+          >
+            See All Projects
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
         </header>
 
         <div className="relative">
