@@ -72,10 +72,11 @@ function getYouTubeId(url: string) {
 
 // ==================== YOUTUBE PLAYER ====================
 
-function YouTubePlayer({
+// Shared player for the full Works galleries and the homepage Selected Works.
+export function YouTubePlayer({
   item,
 }: {
-  item: LongVideo;
+  item: Pick<LongVideo, "title" | "url">;
 }) {
   const videoId = getYouTubeId(item.url);
 

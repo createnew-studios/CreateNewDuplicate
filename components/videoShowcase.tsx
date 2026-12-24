@@ -2,6 +2,8 @@
 "use client";
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import MediaModal from "./works/MediaModal";
+import { YouTubePlayer } from "./works/LongVideos";
 
 type VideoItem = {
   id: string;
@@ -20,7 +22,15 @@ const VIDEOS: VideoItem[] = [
     title: "Map Animation",
     description: "Custom geographic storytelling with cinematic map motion.",
     videoSrc: "/videoEditingService/project1.mp4",
-    youtubeUrl: "https://youtube.com/@CreateNew",
+    youtubeUrl: "https://youtu.be/_89YYh8vEWQ",
+  },
+  {
+    id: "hawaii-luxury-mansion",
+    title: "Real Estate Animation",
+    description: "Cinematic property visuals and animated location maps for a luxury Hawaii mansion.",
+    videoSrc: "/videoEditingService/hawaii-luxury-mansion-preview.mp4",
+    youtubeUrl: "https://youtu.be/qnG0L6hT3m0",
+    poster: "/realEstateVideos/hawaii-luxury-mansion.jpg",
   },
 ];
 
@@ -35,9 +45,11 @@ const GAP = "1.25rem";
 const VideoCard = memo(function VideoCard({
   video,
   active,
+  onSelect,
 }: {
   video: VideoItem;
   active: boolean;
+  onSelect: () => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -54,17 +66,17 @@ const VideoCard = memo(function VideoCard({
   }, [active, reduceMotion]);
 
   return (
-    <a
-      href={video.youtubeUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Watch ${video.title} in full quality (opens in a new tab)`}
-      className="group block flex-none snap-start
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={`Watch ${video.title} in full quality`}
+      aria-haspopup="dialog"
+      className="group block flex-none snap-start text-left self-start
                  w-[82%] sm:w-[60%]
                  md:w-[calc((100%-2*1.25rem)/3)]
                  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FFD3AE]"
     >
-      <div className="relative aspect-video overflow-hidden bg-[#10343A]">
+      <span className="relative block aspect-video overflow-hidden bg-[#10343A]">
         <video
           ref={ref}
           src={`${video.videoSrc}#t=0.1`}
@@ -80,7 +92,7 @@ const VideoCard = memo(function VideoCard({
                      group-hover:scale-[1.04] motion-reduce:transition-none"
         />
 
-        <div
+        <span
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071E23]/60 via-transparent to-transparent
                      opacity-0 transition-opacity duration-500 group-hover:opacity-100"
@@ -93,20 +105,20 @@ const VideoCard = memo(function VideoCard({
                      group-hover:translate-y-0 group-hover:opacity-100"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M7 17 17 7M8 7h9v9" />
+            <path d="M9 6v12l10-6z" fill="currentColor" stroke="none" />
           </svg>
         </span>
-      </div>
+      </span>
 
-      <div className="mt-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-[#F4EFE6] md:text-base">
+      <span className="mt-4 block">
+        <span className="block text-sm font-semibold uppercase tracking-wide text-[#F4EFE6] md:text-base">
           {video.title}
-        </h3>
-        <p className="mt-1 max-w-[38ch] text-sm leading-relaxed text-[#A9C0BB] md:text-base">
+        </span>
+        <span className="mt-1 block max-w-[38ch] text-sm leading-relaxed text-[#A9C0BB] md:text-base">
           {video.description}
-        </p>
-      </div>
-    </a>
+        </span>
+      </span>
+    </button>
   );
 });
 
@@ -168,6 +180,18 @@ export default function VideoShowcase({
   className = "",
 }: VideoShowcaseProps) {
   const [page, setPage] = useState(0);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const activeVideo = activeIndex === null ? null : VIDEOS[activeIndex];
+
+  // Use the Works page modal for full-quality playback; pause preview loops while open.
+  const openVideo = (index: number) => setActiveIndex(index);
+  const closeVideo = () => {
+    if (activeIndex !== null) setPage(Math.floor(activeIndex / PER_PAGE));
+    setActiveIndex(null);
+  };
+  const navigateVideo = (direction: number) => {
+    setActiveIndex((current) => current === null ? null : Math.max(0, Math.min(VIDEOS.length - 1, current + direction)));
+  };
 
   const goNext = useCallback(
     () => setPage((p) => Math.min(p + 1, PAGE_COUNT - 1)),
@@ -217,7 +241,8 @@ export default function VideoShowcase({
                 <VideoCard
                   key={video.id}
                   video={video}
-                  active={Math.floor(i / PER_PAGE) === page}
+                  active={activeIndex === null && Math.floor(i / PER_PAGE) === page}
+                  onSelect={() => openVideo(i)}
                 />
               ))}
             </div>
@@ -230,6 +255,20 @@ export default function VideoShowcase({
           </div>
         </div>
       </div>
+
+      {/* Full-quality YouTube playback matches the long-form Works gallery. */}
+      {activeVideo && activeIndex !== null && (
+        <MediaModal
+          title={activeVideo.title}
+          onClose={closeVideo}
+          onPrevious={() => navigateVideo(-1)}
+          onNext={() => navigateVideo(1)}
+          hasPrevious={activeIndex > 0}
+          hasNext={activeIndex < VIDEOS.length - 1}
+        >
+          <YouTubePlayer key={activeVideo.id} item={{ title: activeVideo.title, url: activeVideo.youtubeUrl }} />
+        </MediaModal>
+      )}
     </section>
   );
 }
