@@ -21,7 +21,8 @@ const VIDEOS: VideoItem[] = [
     id: "map-animation",
     title: "Map Animation",
     description: "Custom geographic storytelling with cinematic map motion.",
-    videoSrc: "/videoEditingService/project1.mp4",
+    // Silent 60-second preview; the full film opens through the YouTube modal.
+    videoSrc: "/videoEditingService/map-animation-preview.mp4",
     youtubeUrl: "https://youtu.be/_89YYh8vEWQ",
   },
   {
